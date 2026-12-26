@@ -5,9 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="page_title">محفظة الوسيط القضائي - منصة الوساطة الرقمية</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js for PDF export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         @media print {
@@ -19,120 +23,50 @@
     </style>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800">
-    <!-- بوابة التسجيل الفوري / الدخول / وضع العرض التجريبي -->
-    <div id="auth-modal" class="fixed inset-0 bg-emerald-950/85 flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold text-emerald-900 flex items-center gap-2">
-                    <i class="fas fa-globe-europe text-emerald-600"></i>
-                    <span data-i18n="auth_title">بوابة منصة الوساطة العالمية (SaaS)</span>
-                </h2>
-                <div class="flex gap-1 text-xs">
-                    <button type="button" onclick="setLanguage('ar')" class="px-2 py-1 rounded bg-gray-100 font-bold">AR</button>
-                    <button type="button" onclick="setLanguage('fr')" class="px-2 py-1 rounded bg-gray-100 font-bold">FR</button>
-                    <button type="button" onclick="setLanguage('en')" class="px-2 py-1 rounded bg-gray-100 font-bold">EN</button>
-                </div>
-            </div>
-
-            <div class="flex rounded-xl bg-gray-100 p-1 text-sm font-bold">
-                <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="flex-1 py-2 rounded-lg bg-emerald-700 text-white" data-i18n="auth_signup">إنشاء حساب جديد</button>
-                <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="flex-1 py-2 rounded-lg text-gray-700" data-i18n="auth_login">تسجيل الدخول</button>
-            </div>
-
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
-                <div id="signup-org-fields" class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold mb-1" data-i18n="org_name_lbl">اسم المركز / مكتب الوساطة</label>
-                        <input type="text" id="auth-org-name" placeholder="EU Mediation Center" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-xs font-semibold mb-1" data-i18n="org_country_lbl">الدولة (ISO)</label>
-                            <input type="text" id="auth-country" value="EU" maxlength="4" class="w-full border rounded-lg p-2.5 text-sm uppercase outline-none focus:ring-2 focus:ring-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1" data-i18n="cfg_mediator_lbl">اسم الوسيط</label>
-                            <input type="text" id="auth-full-name" placeholder="Mediator Name" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1" data-i18n="auth_email">البريد الإلكتروني</label>
-                    <input type="email" id="auth-email" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1" data-i18n="auth_password">كلمة المرور</label>
-                    <input type="password" id="auth-password" required minlength="6" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <p id="auth-error" class="text-xs text-red-600 font-semibold hidden"></p>
-                <p id="auth-info" class="text-xs text-emerald-700 font-semibold hidden"></p>
-                <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition" data-i18n="auth_signup">إنشاء حساب جديد</button>
-            </form>
-
-            <div class="pt-2 border-t flex flex-col gap-2">
-                <button type="button" onclick="enterDemoMode()" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-2.5 rounded-lg transition flex items-center justify-center gap-2">
-                    <i class="fas fa-play-circle"></i> <span data-i18n="demo_btn">وضع العرض التجريبي للمحكّمين (Demo Mode)</span>
-                </button>
-                <button type="button" onclick="openConfig()" class="text-xs text-gray-500 hover:text-emerald-800 underline text-center" data-i18n="cloud_settings">إعدادات السحابة والهوية</button>
-            </div>
-        </div>
-    </div>
-
     <!-- نافذة إعداد المفاتيح السحابية وتخصيص الهوية -->
     <div id="config-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 hidden">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold text-emerald-900 flex items-center gap-2">
                 <i class="fas fa-database text-emerald-600"></i> <span data-i18n="cfg_title">إعداد الربط السحابي والهوية</span>
             </h2>
+            <p class="text-sm text-gray-600" data-i18n="cfg_desc">أدخل بيانات مشروعك في Supabase لضمان المزامنة بين الحاسوب والهاتف:</p>
             <div>
                 <label class="block text-xs font-semibold mb-1">Project URL</label>
-                <input type="text" id="supabase-url" value="https://fndxbogqglkenpplcjic.supabase.co" class="w-full border rounded-lg p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <input type="text" id="supabase-url" value="https://mojagltjszwipxwolxpi.supabase.co" class="w-full border rounded-lg p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
             <div>
-                <label class="block text-xs font-semibold mb-1">Publishable Key (sb_publishable_...)</label>
-                <input type="password" id="supabase-key" data-i18n-placeholder="cfg_key_ph" placeholder="الصق مفتاح Publishable هنا..." class="w-full border rounded-lg p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <label class="block text-xs font-semibold mb-1">Publishable Key (Anon)</label>
+                <input type="password" id="supabase-key" data-i18n-placeholder="cfg_key_ph" placeholder="الصق المفتاح هنا..." class="w-full border rounded-lg p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
             <hr class="border-gray-200">
+            <p class="text-xs font-bold text-emerald-800" data-i18n="cfg_org_section">تخصيص بيانات المركز والوسيط (اختياري):</p>
             <div>
                 <label class="block text-xs font-semibold mb-1" data-i18n="cfg_authority_lbl">الجهة / الإطار القانوني</label>
-                <input type="text" id="org-authority" class="w-full border rounded-lg p-2 text-sm bg-gray-50 outline-none">
+                <input type="text" id="org-authority" data-i18n-placeholder="default_authority" placeholder="منصة الوساطة الرقمية المعتمدة" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
             <div>
                 <label class="block text-xs font-semibold mb-1" data-i18n="cfg_center_lbl">اسم المركز / الهيئة</label>
-                <input type="text" id="org-center" class="w-full border rounded-lg p-2 text-sm bg-gray-50 outline-none">
+                <input type="text" id="org-center" data-i18n-placeholder="default_center" placeholder="المركز الدولي للوساطة والتوفيق" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
             <div class="grid grid-cols-3 gap-2">
                 <div class="col-span-2">
                     <label class="block text-xs font-semibold mb-1" data-i18n="cfg_mediator_lbl">اسم الوسيط</label>
-                    <input type="text" id="org-mediator" class="w-full border rounded-lg p-2 text-sm bg-gray-50 outline-none">
+                    <input type="text" id="org-mediator" data-i18n-placeholder="default_mediator" placeholder="الوسيط المعتمد" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1" data-i18n="cfg_badge_lbl">الشارة</label>
-                    <input type="text" id="org-badge" maxlength="4" class="w-full border rounded-lg p-2 text-sm bg-gray-50 outline-none text-center uppercase">
+                    <input type="text" id="org-badge" maxlength="4" placeholder="MED" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none text-center uppercase">
                 </div>
             </div>
-            <div class="flex gap-2">
-                <button onclick="saveConfig()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition" data-i18n="cfg_save">حفظ وبدء المزامنة</button>
-                <button onclick="closeConfig()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2.5 rounded-lg font-semibold" data-i18n="cancel_btn">إلغاء</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- نافذة GDPR وشفافية الذكاء الاصطناعي -->
-    <div id="gdpr-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3">
-            <h2 class="text-lg font-bold text-emerald-900">GDPR & EU AI Act Transparency</h2>
-            <p class="text-xs text-gray-700 leading-relaxed">
-                • <b>Data Residency:</b> Hosted in EU (Frankfurt, eu-central-1) with tenant isolation via Row Level Security (RLS).<br>
-                • <b>Retention & Rights:</b> Organizations control data export (JSON/PDF) and erasure requests.<br>
-                • <b>AI Governance:</b> AI Mediation Assist is strictly advisory; zero automated binding decisions are made.
-            </p>
-            <button onclick="document.getElementById('gdpr-modal').classList.add('hidden')" class="w-full bg-emerald-700 text-white py-2 rounded-lg text-sm font-bold">OK</button>
+            <button onclick="saveConfig()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition" data-i18n="cfg_save">
+                حفظ وبدء المزامنة الفورية
+            </button>
         </div>
     </div>
 
     <!-- التطبيق الرئيسي -->
     <div id="app" class="min-h-screen flex flex-col">
+        <!-- شريط علوي دولي احترافي -->
         <div class="bg-emerald-950 text-white shadow-xl border-b-4 border-amber-500">
             <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-amber-400 to-emerald-600"></div>
             <div class="max-w-6xl mx-auto py-5 px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start">
@@ -161,235 +95,863 @@
                         <button type="button" onclick="setLanguage('fr')" id="lang-fr" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold text-amber-200 hover:bg-emerald-800">FR</button>
                         <button type="button" onclick="setLanguage('en')" id="lang-en" class="lang-btn px-2.5 py-1 rounded-full text-xs font-bold text-amber-200 hover:bg-emerald-800">EN</button>
                     </div>
-                    <span id="sync-badge" class="bg-gray-800 text-xs px-3 py-1.5 rounded-full text-amber-300 border border-amber-400/30 font-semibold flex items-center gap-1.5">
-                        <i class="fas fa-circle text-[8px]"></i> <span id="sync-text">Offline</span>
+                    <span class="bg-emerald-900/90 text-xs px-3 py-1.5 rounded-full text-amber-300 border border-amber-400/30 font-semibold flex items-center gap-1.5 shadow-inner">
+                        <i class="fas fa-sync-alt fa-spin"></i> <span data-i18n="cloud_synced">متزامن سحابياً 100%</span>
                     </span>
-                    <div class="flex items-center gap-3 text-xs no-print">
-                        <button onclick="openConfig()" class="text-amber-300 hover:text-amber-400 underline"><i class="fas fa-cog"></i> <span data-i18n="cloud_settings">الإعدادات</span></button>
-                        <button onclick="document.getElementById('gdpr-modal').classList.remove('hidden')" class="text-emerald-200 hover:text-white underline">GDPR</button>
-                        <button onclick="signOutApp()" class="text-red-300 hover:text-red-200 underline"><i class="fas fa-sign-out-alt"></i> <span data-i18n="auth_logout">خروج</span></button>
-                    </div>
+                    <button onclick="openConfig()" class="text-xs text-amber-300 hover:text-amber-400 underline flex items-center gap-1 no-print">
+                        <i class="fas fa-cog"></i> <span data-i18n="cloud_settings">إعدادات السحابة والهوية</span>
+                    </button>
                 </div>
             </div>
         </div>
 
+        <!-- أزرار التنقل الرئيسية -->
         <nav class="bg-white shadow-sm border-b px-4 py-3 no-print">
             <div class="max-w-6xl mx-auto flex flex-wrap gap-2 justify-center md:justify-start">
-                <button onclick="switchTab('kpis')" id="btn-kpis" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-chart-line"></i> <span data-i18n="tab_kpis">مؤشرات الأداء</span></button>
-                <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2"><i class="fas fa-folder-plus"></i> <span data-i18n="tab_cases">القضايا والملفات</span></button>
-                <button onclick="switchTab('sessions')" id="btn-sessions" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-calendar-alt"></i> <span data-i18n="tab_sessions">الجلسات والمواعيد</span></button>
-                <button onclick="switchTab('ai')" id="btn-ai" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-robot"></i> <span data-i18n="tab_ai">مساعد الوساطة الذكي</span></button>
-                <button onclick="switchTab('solh')" id="btn-solh" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-file-contract"></i> <span data-i18n="tab_solh">محضر الصلح</span></button>
-                <button onclick="switchTab('nosolh')" id="btn-nosolh" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-file-excel"></i> <span data-i18n="tab_nosolh">محضر عدم الصلح</span></button>
-                <button onclick="switchTab('archive')" id="btn-archive" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-archive"></i> <span data-i18n="tab_archive">أرشيف المحاضر (PDF)</span></button>
-                <button onclick="switchTab('audit')" id="btn-audit" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2"><i class="fas fa-shield-alt"></i> <span data-i18n="tab_audit">سجل التدقيق</span></button>
+                <button onclick="switchTab('kpis')" id="btn-kpis" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-chart-line"></i> <span data-i18n="tab_kpis">مؤشرات الأداء</span>
+                </button>
+                <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2">
+                    <i class="fas fa-folder-plus"></i> <span data-i18n="tab_cases">القضايا والملفات</span>
+                </button>
+                <button onclick="switchTab('sessions')" id="btn-sessions" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-calendar-alt"></i> <span data-i18n="tab_sessions">الجلسات والمواعيد</span>
+                </button>
+                <button onclick="switchTab('ai')" id="btn-ai" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-robot"></i> <span data-i18n="tab_ai">مساعد الوساطة الذكي</span>
+                </button>
+                <button onclick="switchTab('solh')" id="btn-solh" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-file-contract"></i> <span data-i18n="tab_solh">محضر الصلح</span>
+                </button>
+                <button onclick="switchTab('nosolh')" id="btn-nosolh" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-file-excel"></i> <span data-i18n="tab_nosolh">محضر عدم الصلح</span>
+                </button>
+                <button onclick="switchTab('archive')" id="btn-archive" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-archive"></i> <span data-i18n="tab_archive">أرشيف المحاضر (PDF)</span>
+                </button>
+                <button onclick="switchTab('audit')" id="btn-audit" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-shield-alt"></i> <span data-i18n="tab_audit">سجل التدقيق</span>
+                </button>
             </div>
         </nav>
 
+        <!-- محتوى الأقسام -->
         <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
+            <!-- 0. قسم مؤشرات الأداء (KPIs) -->
             <div id="tab-kpis" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-emerald-900 mb-4"><i class="fas fa-chart-line text-emerald-600"></i> <span data-i18n="kpi_title">لوحة مؤشرات أداء الوساطة (KPIs)</span></h2>
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-line text-emerald-600"></i> <span data-i18n="kpi_title">لوحة مؤشرات أداء الوساطة (KPIs)</span>
+                    </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><p class="text-xs font-semibold text-emerald-700" data-i18n="kpi_total_cases">إجمالي القضايا</p><p id="kpi-total" class="text-3xl font-extrabold text-emerald-950 mt-1">0</p></div>
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4"><p class="text-xs font-semibold text-amber-700" data-i18n="kpi_settlement_rate">نسبة التسوية الودية</p><p id="kpi-rate" class="text-3xl font-extrabold text-amber-900 mt-1">0%</p></div>
-                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4"><p class="text-xs font-semibold text-blue-700" data-i18n="kpi_avg_duration">متوسط مدة الوساطة</p><p id="kpi-duration" class="text-3xl font-extrabold text-blue-900 mt-1">-</p></div>
-                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4"><p class="text-xs font-semibold text-purple-700" data-i18n="kpi_sessions_count">الجلسات المجدولة</p><p id="kpi-sessions" class="text-3xl font-extrabold text-purple-900 mt-1">0</p></div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-emerald-700" data-i18n="kpi_total_cases">إجمالي القضايا</p>
+                            <p id="kpi-total" class="text-3xl font-extrabold text-emerald-950 mt-1">0</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-amber-700" data-i18n="kpi_settlement_rate">نسبة التسوية الودية</p>
+                            <p id="kpi-rate" class="text-3xl font-extrabold text-amber-900 mt-1">0%</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-blue-700" data-i18n="kpi_avg_duration">متوسط مدة الوساطة</p>
+                            <p id="kpi-duration" class="text-3xl font-extrabold text-blue-900 mt-1">-</p>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-purple-700" data-i18n="kpi_sessions_count">الجلسات المجدولة</p>
+                            <p id="kpi-sessions" class="text-3xl font-extrabold text-purple-900 mt-1">0</p>
+                        </div>
                     </div>
                     <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-gray-50 border rounded-xl p-4">
-                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2"><span data-i18n="kpi_notif_progress">معدل تأكيد التبليغ والاستدعاء</span><span id="kpi-notif-pct">0%</span></div>
-                            <div class="w-full bg-gray-200 rounded-full h-3"><div id="kpi-notif-bar" class="bg-emerald-600 h-3 rounded-full" style="width:0%"></div></div>
+                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2">
+                                <span data-i18n="kpi_notif_progress">معدل تأكيد التبليغ والاستدعاء</span>
+                                <span id="kpi-notif-pct">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="kpi-notif-bar" class="bg-emerald-600 h-3 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
                         </div>
                         <div class="bg-gray-50 border rounded-xl p-4">
-                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2"><span data-i18n="kpi_solved_vs_active">القضايا المحلولة مقابل الجارية</span><span id="kpi-ratio-text">0 / 0</span></div>
-                            <div class="w-full bg-gray-200 rounded-full h-3"><div id="kpi-solved-bar" class="bg-amber-500 h-3 rounded-full" style="width:0%"></div></div>
+                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2">
+                                <span data-i18n="kpi_solved_vs_active">القضايا المحلولة مقابل الجارية</span>
+                                <span id="kpi-ratio-text">0 / 0</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="kpi-solved-bar" class="bg-amber-500 h-3 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 1. قسم القضايا -->
             <div id="tab-cases" class="tab-content space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-emerald-900 mb-4"><i class="fas fa-plus-circle text-emerald-600"></i> <span data-i18n="new_case_title">تسجيل قضية وساطة جديدة</span></h2>
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-plus-circle text-emerald-600"></i> <span data-i18n="new_case_title">تسجيل قضية وساطة جديدة</span>
+                    </h2>
                     <form id="case-form" onsubmit="saveCase(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <input type="hidden" id="case-id">
-                        <div><label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_num_lbl">رقم القضية</label><input type="text" id="case-num" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_parties_lbl">أطراف النزاع</label><input type="text" id="case-parties" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_dt_lbl">تاريخ ووقت التسجيل</label><input type="datetime-local" id="case-datetime" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_status_lbl">الحالة</label><select id="case-status" class="w-full border rounded-lg p-2.5 text-sm"><option value="جارية" data-i18n="status_active">جارية</option><option value="معلقة" data-i18n="status_pending">معلقة</option></select></div>
-                        <div class="md:col-span-2"><label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_notes_lbl">ملاحظات</label><input type="text" id="case-notes" class="w-full border rounded-lg p-2.5 text-sm"></div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_num_lbl">رقم القضية / الملف</label>
+                            <input type="text" id="case-num" data-i18n-placeholder="case_num_ph" placeholder="مثال: 2026/45" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_parties_lbl">أطراف النزاع</label>
+                            <input type="text" id="case-parties" data-i18n-placeholder="case_parties_ph" placeholder="مثال: شركة أ ضد السيد ب" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_dt_lbl">تاريخ ووقت تسجيل القضية</label>
+                            <input type="datetime-local" id="case-datetime" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_status_lbl">حالة القضية</label>
+                            <select id="case-status" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="جارية" data-i18n="status_active">جارية (قيد الوساطة)</option>
+                                <option value="معلقة" data-i18n="status_pending">معلقة</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_notes_lbl">ملاحظات أولية</label>
+                            <input type="text" id="case-notes" data-i18n-placeholder="case_notes_ph" placeholder="موضوع النزاع باختصار" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
                         <div class="md:col-span-3 flex gap-2">
-                            <button type="submit" id="case-submit-btn" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-save"></i> <span data-i18n="save_case_btn">حفظ القضية</span></button>
-                            <button type="button" onclick="resetCaseForm()" id="case-cancel-btn" class="bg-gray-300 text-gray-800 px-4 py-2.5 rounded-lg hidden" data-i18n="cancel_btn">إلغاء</button>
+                            <button type="submit" id="case-submit-btn" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fas fa-save"></i> <span data-i18n="save_case_btn">حفظ القضية سحابياً</span>
+                            </button>
+                            <button type="button" onclick="resetCaseForm()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2.5 rounded-lg transition hidden" id="case-cancel-btn" data-i18n="cancel_btn">إلغاء</button>
                         </div>
                     </form>
                 </div>
 
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h3 class="text-md font-bold text-emerald-900 mb-3" data-i18n="active_cases_title">القضايا الجارية</h3>
-                    <div class="overflow-x-auto"><table class="w-full text-start border-collapse text-sm"><thead><tr class="bg-gray-100 border-b"><th class="p-3" data-i18n="th_case_num">رقم القضية</th><th class="p-3" data-i18n="th_parties">الأطراف</th><th class="p-3" data-i18n="th_added_at">التاريخ</th><th class="p-3" data-i18n="th_status">الحالة</th><th class="p-3" data-i18n="th_notes">ملاحظات</th><th class="p-3 text-center" data-i18n="th_actions">إجراءات</th></tr></thead><tbody id="cases-list"></tbody></table></div>
+                    <h3 class="text-md font-bold text-emerald-900 mb-3"><i class="fas fa-list text-emerald-600"></i> <span data-i18n="active_cases_title">القضايا الجارية والمسجلة سحابياً</span></h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-3" data-i18n="th_case_num">رقم القضية</th>
+                                    <th class="p-3" data-i18n="th_parties">أطراف النزاع</th>
+                                    <th class="p-3" data-i18n="th_added_at">تاريخ ووقت الإضافة</th>
+                                    <th class="p-3" data-i18n="th_status">الحالة</th>
+                                    <th class="p-3" data-i18n="th_notes">ملاحظات</th>
+                                    <th class="p-3 text-center" data-i18n="th_actions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cases-list"></tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h3 class="text-md font-bold text-emerald-900 mb-3" data-i18n="solved_cases_title">القضايا المحلولة</h3>
-                    <div class="overflow-x-auto"><table class="w-full text-start border-collapse text-sm"><thead><tr class="bg-gray-100 border-b"><th class="p-3" data-i18n="th_case_num">رقم القضية</th><th class="p-3" data-i18n="th_parties">الأطراف</th><th class="p-3" data-i18n="th_solved_at">تاريخ الصلح</th><th class="p-3 text-center" data-i18n="th_actions">إجراءات</th></tr></thead><tbody id="solved-list"></tbody></table></div>
+                    <h3 class="text-md font-bold text-emerald-900 mb-3"><i class="fas fa-check-double text-emerald-600"></i> <span data-i18n="solved_cases_title">القضايا المحلولة (تم الصلح فيها)</span></h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-3" data-i18n="th_case_num">رقم القضية</th>
+                                    <th class="p-3" data-i18n="th_parties">الأطراف</th>
+                                    <th class="p-3" data-i18n="th_solved_at">تاريخ ووقت إتمام الصلح</th>
+                                    <th class="p-3 text-center" data-i18n="th_actions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="solved-list"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
+            <!-- 2. قسم الجلسات والمواعيد -->
             <div id="tab-sessions" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-emerald-900 mb-4" data-i18n="sessions_title">جدول الجلسات</h2>
-                    <form id="session-form" onsubmit="saveSession(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-calendar-check text-emerald-600"></i> <span data-i18n="sessions_title">جدول الجلسات والمواعيد وحالة التبليغ</span>
+                    </h2>
+                    <form id="session-form" onsubmit="saveSession(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                         <input type="hidden" id="session-id">
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="th_case_num">رقم القضية</label><input type="text" id="session-case" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="session_dt_lbl">تاريخ ووقت الجلسة</label><input type="datetime-local" id="session-datetime" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="session_place_lbl">المكان</label><input type="text" id="session-place" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="session_type_lbl">طبيعة الحضور</label><select id="session-attendance-type" class="w-full border rounded-lg p-2.5 text-sm"><option value="مشتركة مع الطرفين" data-i18n="att_joint">مشتركة</option><option value="مع طرف واحد" data-i18n="att_single">منفردة</option></select></div>
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="session_parties_lbl">الأطراف</label><input type="text" id="session-parties-names" required class="w-full border rounded-lg p-2.5 text-sm"></div>
-                        <div><label class="block text-xs font-semibold mb-1" data-i18n="session_notif_lbl">حالة التبليغ</label><select id="session-notification-status" class="w-full border rounded-lg p-2.5 text-sm"><option value="تم الاستدعاء والتبليغ" data-i18n="notif_done">تم التبليغ</option><option value="في انتظار التأكيد" data-i18n="notif_wait">بانتظار التأكيد</option></select></div>
-                        <div class="md:col-span-3 flex gap-2">
-                            <button type="submit" id="session-submit-btn" class="flex-1 bg-emerald-700 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-plus"></i> <span data-i18n="add_session_btn">إضافة موعد</span></button>
-                            <button type="button" onclick="resetSessionForm()" id="session-cancel-btn" class="bg-gray-300 px-4 py-2.5 rounded-lg hidden" data-i18n="cancel_btn">إلغاء</button>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="th_case_num">رقم القضية</label>
+                            <input type="text" id="session-case" data-i18n-placeholder="session_case_ph" placeholder="رقم القضية المرتبطة" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="session_dt_lbl">تاريخ ووقت الجلسة</label>
+                            <input type="datetime-local" id="session-datetime" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="session_place_lbl">مكان الجلسة</label>
+                            <input type="text" id="session-place" data-i18n-placeholder="session_place_ph" placeholder="مثال: مكتب الوسيط" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="session_type_lbl">طبيعة حضور الأطراف</label>
+                            <select id="session-attendance-type" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="مشتركة مع الطرفين" data-i18n="att_joint">جلسة مشتركة مع الطرفين</option>
+                                <option value="مع طرف واحد" data-i18n="att_single">جلسة منفردة مع طرف واحد</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="session_parties_lbl">أسماء الأطراف المعنية بالحضور</label>
+                            <input type="text" id="session-parties-names" data-i18n-placeholder="session_parties_ph" placeholder="اسم الطرف الحاضر تحديداً" required class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="session_notif_lbl">حالة التبليغ والاستدعاء</label>
+                            <select id="session-notification-status" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="تم الاستدعاء والتبليغ" data-i18n="notif_done">تم الاستدعاء والتبليغ</option>
+                                <option value="في انتظار التأكيد" data-i18n="notif_wait">في انتظار التأكيد</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2 lg:col-span-3 flex gap-2">
+                            <button type="submit" id="session-submit-btn" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-1">
+                                <i class="fas fa-plus"></i> <span data-i18n="add_session_btn">إضافة موعد سحابياً</span>
+                            </button>
+                            <button type="button" onclick="resetSessionForm()" id="session-cancel-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2.5 rounded-lg transition hidden" data-i18n="cancel_btn">إلغاء</button>
                         </div>
                     </form>
-                    <div class="overflow-x-auto"><table class="w-full text-start border-collapse text-sm"><thead><tr class="bg-gray-100 border-b"><th class="p-3" data-i18n="th_case_num">رقم القضية</th><th class="p-3" data-i18n="session_dt_lbl">التاريخ</th><th class="p-3" data-i18n="th_place">المكان</th><th class="p-3" data-i18n="th_att_parties">الأطراف</th><th class="p-3" data-i18n="th_notif">التبليغ</th><th class="p-3 text-center" data-i18n="th_actions">إجراءات</th></tr></thead><tbody id="sessions-list"></tbody></table></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-3" data-i18n="th_case_num">رقم القضية</th>
+                                    <th class="p-3" data-i18n="session_dt_lbl">تاريخ ووقت الجلسة</th>
+                                    <th class="p-3" data-i18n="th_place">المكان</th>
+                                    <th class="p-3" data-i18n="th_att_parties">طبيعة الحضور والأطراف</th>
+                                    <th class="p-3" data-i18n="th_notif">حالة التبليغ</th>
+                                    <th class="p-3 text-center" data-i18n="th_actions">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessions-list"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
+            <!-- 3. قسم مساعد الصياغة والتلخيص المحايد (AI Mediation Assist) -->
             <div id="tab-ai" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                        <h2 class="text-lg font-bold text-emerald-900" data-i18n="ai_title">مساعد الصياغة والتلخيص المحايد</h2>
-                        <span class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-semibold border border-amber-300" data-i18n="ai_disclaimer">إشعار: الذكاء الاصطناعي أداة مساعدة فقط وليس حكماً.</span>
+                        <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+                            <i class="fas fa-robot text-emerald-600"></i> <span data-i18n="ai_title">مساعد الصياغة والتلخيص المحايد (AI Mediation Assist)</span>
+                        </h2>
+                        <span class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-semibold border border-amber-300" data-i18n="ai_disclaimer">
+                            إشعار: الذكاء الاصطناعي أداة مساعدة فقط وليس حكماً؛ القرار النهائي للوسيط والأطراف.
+                        </span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <textarea id="ai-p1" rows="4" class="border rounded-lg p-2.5 text-sm" placeholder="Party 1"></textarea>
-                        <textarea id="ai-p2" rows="4" class="border rounded-lg p-2.5 text-sm" placeholder="Party 2"></textarea>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="ai_p1_lbl">موقف / مطالب الطرف الأول</label>
+                            <textarea id="ai-p1" rows="4" data-i18n-placeholder="ai_p1_ph" placeholder="أدخل مطالب الطرف الأول أو نقاطه الرئيسية..." class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="ai_p2_lbl">موقف / مطالب الطرف الثاني</label>
+                            <textarea id="ai-p2" rows="4" data-i18n-placeholder="ai_p2_ph" placeholder="أدخل مطالب الطرف الثاني أو تحفظاته..." class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="runAiAssist()" class="bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg" data-i18n="ai_analyze_btn">تحليل واقتراح صياغة محايدة</button>
-                        <button onclick="applyAiToSolh()" class="bg-amber-500 text-emerald-950 font-semibold px-5 py-2.5 rounded-lg" data-i18n="ai_apply_btn">إدراج في محضر الصلح</button>
+                        <button onclick="runAiAssist()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-magic"></i> <span data-i18n="ai_analyze_btn">تحليل النقاط واقتراح صياغة محايدة</span>
+                        </button>
+                        <button onclick="applyAiToSolh()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> <span data-i18n="ai_apply_btn">إدراج الصياغة في محضر الصلح</span>
+                        </button>
                     </div>
-                    <div id="ai-output" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="bg-gray-50 border rounded-xl p-4"><h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_summary_hdr">تلخيص</h3><p id="ai-summary-text" class="text-xs"></p></div>
-                        <div class="bg-red-50 border border-red-200 rounded-xl p-4"><h3 class="text-sm font-bold text-red-900 mb-2" data-i18n="ai_conflicts_hdr">تعارض</h3><p id="ai-conflicts-text" class="text-xs"></p></div>
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_draft_hdr">مسودة</h3><p id="ai-draft-text" class="text-xs"></p></div>
+                    <div id="ai-output" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div class="bg-gray-50 border rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_summary_hdr">تلخيص نقاط الخلاف</h3>
+                            <p id="ai-summary-text" class="text-xs leading-relaxed text-gray-700"></p>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-red-900 mb-2" data-i18n="ai_conflicts_hdr">مؤشرات تعارض محتملة</h3>
+                            <p id="ai-conflicts-text" class="text-xs leading-relaxed text-red-800"></p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_draft_hdr">مسودة اتفاق محايدة مقترحة</h3>
+                            <p id="ai-draft-text" class="text-xs leading-relaxed text-emerald-900"></p>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 4. قسم محضر الصلح -->
             <div id="tab-solh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-emerald-900 mb-4" data-i18n="solh_heading">محضر صلح نهائي</h2>
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-file-contract text-emerald-600"></i> <span data-i18n="solh_heading">محضر صلح نهائي</span>
+                    </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 rounded-xl border">
-                        <input type="text" id="solh-case-num" placeholder="Case No." class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="solh-party1" placeholder="Party 1" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="solh-party2" placeholder="Party 2" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="solh-details" placeholder="Terms" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <button onclick="saveAndPrintReport('محضر صلح نهائي')" class="md:col-span-2 bg-emerald-700 text-white font-semibold py-2.5 rounded-lg" data-i18n="save_print_solh">حفظ وطباعة</button>
-                    </div>
-                    <div id="print-solh" class="print-area bg-white border-2 border-emerald-900 rounded-xl p-8 space-y-4">
-                        <div class="text-center border-b-2 border-emerald-900 pb-3">
-                            <p class="text-xs font-bold text-gray-600 doc-authority-text"></p>
-                            <p class="text-xs font-bold text-gray-600 doc-center-text"></p>
-                            <h3 class="text-xl font-extrabold text-emerald-900 pt-1" data-i18n="solh_heading">محضر صلح نهائي</h3>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_num_lbl">رقم القضية / الملف</label>
+                            <input type="text" id="solh-case-num" data-i18n-placeholder="case_num_ph" placeholder="مثال: 2026/45" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500">
                         </div>
-                        <p class="text-sm"><span id="s-date" class="font-bold">---</span> | <span id="s-time" class="font-bold">---</span> | <span data-i18n="doc_mediator"></span> <b class="doc-mediator-text"></b></p>
-                        <p class="text-sm"><b><span data-i18n="case_num_lbl"></span>:</b> <span id="s-casenum">---</span></p>
-                        <p class="text-sm"><b><span data-i18n="party1_lbl"></span>:</b> <span id="s-p1">---</span> | <b><span data-i18n="party2_lbl"></span>:</b> <span id="s-p2">---</span></p>
-                        <div class="bg-gray-50 p-4 rounded-lg border text-sm"><span data-i18n="solh_body_1"></span><br><br><b><span data-i18n="solh_terms_lbl"></span></b> <span id="s-details">---</span></div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="party1_lbl">الطرف الأول</label>
+                            <input type="text" id="solh-party1" data-i18n-placeholder="party1_ph" placeholder="اسم وصفة الطرف الأول" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="party2_lbl">الطرف الثاني</label>
+                            <input type="text" id="solh-party2" data-i18n-placeholder="party2_ph" placeholder="اسم وصفة الطرف الثاني" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="solh_details_lbl">بنود ومضمون اتفاق الصلح</label>
+                            <input type="text" id="solh-details" data-i18n-placeholder="solh_details_ph" placeholder="تفاصيل الاتفاق الودي..." class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="md:col-span-2 flex gap-2">
+                            <button onclick="saveAndPrintReport('محضر صلح نهائي')" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fas fa-print"></i> <span data-i18n="save_print_solh">حفظ بالأرشيف ومعاينة وطباعة محضر الصلح</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="print-solh" class="print-area bg-white border-2 border-emerald-900 rounded-xl p-8 space-y-6 text-start shadow-inner mb-6">
+                        <div class="text-center border-b-2 border-emerald-900 pb-4 space-y-1">
+                            <p class="text-xs font-bold text-gray-600 doc-authority-text">منصة الوساطة الرقمية المعتمدة</p>
+                            <p class="text-xs font-bold text-gray-600 doc-center-text">المركز الدولي للوساطة والتوفيق</p>
+                            <h3 class="text-xl font-extrabold text-emerald-900 pt-2" data-i18n="solh_heading">محضر صلح نهائي</h3>
+                        </div>
+                        <div class="space-y-4 text-sm leading-relaxed">
+                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="s-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="s-time" class="font-bold underline">---</span> — <span class="doc-center-text">المركز الدولي للوساطة والتوفيق</span>.</p>
+                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط:</span> <span class="font-bold doc-mediator-text">الوسيط المعتمد</span>.</p>
+                            <p data-i18n="doc_parties_intro">حضر كل من الطرفين:</p>
+                            <ul class="list-disc list-inside space-y-1 font-semibold">
+                                <li><span data-i18n="party1_lbl">الطرف الأول</span>: <span id="s-p1" class="text-emerald-900">---</span></li>
+                                <li><span data-i18n="party2_lbl">الطرف الثاني</span>: <span id="s-p2" class="text-emerald-900">---</span></li>
+                            </ul>
+                            <p><span data-i18n="doc_file_prefix">في الملف رقم:</span> <span id="s-casenum" class="font-bold">---</span> <span data-i18n="doc_file_suffix">المتعلق بنزاع بين الطرفين.</span></p>
+                            <p class="bg-gray-50 p-4 rounded-lg border">
+                                <span data-i18n="solh_body_1">بعد مساعي الوساطة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:</span><br><br>
+                                <b data-i18n="solh_terms_lbl">بنود الصلح واتفاق الطرفين:</b> <span id="s-details">---</span><br><br>
+                                <span data-i18n="solh_body_2">وعليه أُثبت هذا المحضر لإقراره وفقاً للتشريع المعمول به.</span>
+                            </p>
+                        </div>
+                        <div class="flex justify-between items-center pt-8 border-t text-sm font-bold">
+                            <div><p data-i18n="sig_p1">إمضاء الطرف الأول:</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_p2">إمضاء الطرف الثاني:</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_med">الوسيط المعتمد (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal doc-mediator-text">الوسيط المعتمد</p><div class="h-16"></div></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 5. قسم محضر عدم الصلح -->
             <div id="tab-nosolh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-red-900 mb-4" data-i18n="nosolh_heading">محضر عدم الصلح</h2>
+                    <h2 class="text-lg font-bold text-red-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-file-excel text-red-600"></i> <span data-i18n="nosolh_heading">محضر عدم الصلح</span>
+                    </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 rounded-xl border">
-                        <input type="text" id="nosolh-case-num" placeholder="Case No." class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="nosolh-party1" placeholder="Party 1" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="nosolh-party2" placeholder="Party 2" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <input type="text" id="nosolh-details" placeholder="Reasons" class="border rounded-lg p-2.5 text-sm bg-white">
-                        <button onclick="saveAndPrintReport('محضر عدم الصلح')" class="md:col-span-2 bg-red-700 text-white font-semibold py-2.5 rounded-lg" data-i18n="save_print_nosolh">حفظ وطباعة</button>
-                    </div>
-                    <div id="print-nosolh" class="print-area bg-white border-2 border-red-900 rounded-xl p-8 space-y-4">
-                        <div class="text-center border-b-2 border-red-900 pb-3">
-                            <p class="text-xs font-bold text-gray-600 doc-authority-text"></p>
-                            <p class="text-xs font-bold text-gray-600 doc-center-text"></p>
-                            <h3 class="text-xl font-extrabold text-red-900 pt-1" data-i18n="nosolh_heading">محضر عدم الصلح</h3>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="case_num_lbl">رقم القضية / الملف</label>
+                            <input type="text" id="nosolh-case-num" data-i18n-placeholder="case_num_ph" placeholder="مثال: 2026/45" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-red-500">
                         </div>
-                        <p class="text-sm"><span id="ns-date" class="font-bold">---</span> | <span id="ns-time" class="font-bold">---</span> | <span data-i18n="doc_mediator"></span> <b class="doc-mediator-text"></b></p>
-                        <p class="text-sm"><b><span data-i18n="case_num_lbl"></span>:</b> <span id="ns-casenum">---</span></p>
-                        <p class="text-sm"><b><span data-i18n="party1_lbl"></span>:</b> <span id="ns-p1">---</span> | <b><span data-i18n="party2_lbl"></span>:</b> <span id="ns-p2">---</span></p>
-                        <div class="bg-gray-50 p-4 rounded-lg border text-sm"><span data-i18n="nosolh_body_1"></span><br><br><b><span data-i18n="nosolh_reasons_lbl"></span></b> <span id="ns-details">---</span></div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="party1_lbl">الطرف الأول</label>
+                            <input type="text" id="nosolh-party1" data-i18n-placeholder="party1_ph" placeholder="اسم وصفة الطرف الأول" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="party2_lbl">الطرف الثاني</label>
+                            <input type="text" id="nosolh-party2" data-i18n-placeholder="party2_ph" placeholder="اسم وصفة الطرف الثاني" class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="nosolh_details_lbl">أسباب تعذر الصلح</label>
+                            <input type="text" id="nosolh-details" data-i18n-placeholder="nosolh_details_ph" placeholder="أسباب عدم التوصل لتسوية..." class="w-full border rounded-lg p-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="md:col-span-2 flex gap-2">
+                            <button onclick="saveAndPrintReport('محضر عدم الصلح')" class="flex-1 bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                                <i class="fas fa-print"></i> <span data-i18n="save_print_nosolh">حفظ بالأرشيف ومعاينة وطباعة محضر عدم الصلح</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="print-nosolh" class="print-area bg-white border-2 border-red-900 rounded-xl p-8 space-y-6 text-start shadow-inner mb-6">
+                        <div class="text-center border-b-2 border-red-900 pb-4 space-y-1">
+                            <p class="text-xs font-bold text-gray-600 doc-authority-text">منصة الوساطة الرقمية المعتمدة</p>
+                            <p class="text-xs font-bold text-gray-600 doc-center-text">المركز الدولي للوساطة والتوفيق</p>
+                            <h3 class="text-xl font-extrabold text-red-900 pt-2" data-i18n="nosolh_heading">محضر عدم الصلح</h3>
+                        </div>
+                        <div class="space-y-4 text-sm leading-relaxed">
+                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="ns-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="ns-time" class="font-bold underline">---</span> — <span class="doc-center-text">المركز الدولي للوساطة والتوفيق</span>.</p>
+                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط:</span> <span class="font-bold doc-mediator-text">الوسيط المعتمد</span>.</p>
+                            <p data-i18n="doc_parties_intro">حضر كل من الطرفين:</p>
+                            <ul class="list-disc list-inside space-y-1 font-semibold">
+                                <li><span data-i18n="party1_lbl">الطرف الأول</span>: <span id="ns-p1" class="text-red-900">---</span></li>
+                                <li><span data-i18n="party2_lbl">الطرف الثاني</span>: <span id="ns-p2" class="text-red-900">---</span></li>
+                            </ul>
+                            <p><span data-i18n="doc_file_prefix">في الملف رقم:</span> <span id="ns-casenum" class="font-bold">---</span> <span data-i18n="doc_file_suffix">المتعلق بنزاع بين الطرفين.</span></p>
+                            <p class="bg-gray-50 p-4 rounded-lg border">
+                                <span data-i18n="nosolh_body_1">بعد استنفار كافة جهود الوساطة وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:</span><br><br>
+                                <b data-i18n="nosolh_reasons_lbl">أسباب تعذر الصلح:</b> <span id="ns-details">---</span><br><br>
+                                <span data-i18n="nosolh_body_2">وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات الاعتيادية.</span>
+                            </p>
+                        </div>
+                        <div class="flex justify-between items-center pt-8 border-t text-sm font-bold">
+                            <div><p data-i18n="sig_p1">إمضاء الطرف الأول:</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_p2">إمضاء الطرف الثاني:</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_med">الوسيط المعتمد (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal doc-mediator-text">الوسيط المعتمد</p><div class="h-16"></div></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 6. قسم أرشيف المحاضر -->
             <div id="tab-archive" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
-                    <h2 class="text-lg font-bold text-emerald-900 mb-4" data-i18n="archive_title">أرشيف المحاضر</h2>
-                    <div class="overflow-x-auto"><table class="w-full text-start border-collapse text-sm"><thead><tr class="bg-gray-100 border-b"><th class="p-3" data-i18n="th_case_num">رقم القضية</th><th class="p-3" data-i18n="th_report_type">النوع</th><th class="p-3" data-i18n="th_parties">الأطراف</th><th class="p-3" data-i18n="th_saved_at">التاريخ</th><th class="p-3 text-center" data-i18n="th_pdf_actions">إجراءات</th></tr></thead><tbody id="reports-list"></tbody></table></div>
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-archive text-emerald-600"></i> <span data-i18n="archive_title">أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF مع QR و Hash)</span>
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-3" data-i18n="th_case_num">رقم القضية</th>
+                                    <th class="p-3" data-i18n="th_report_type">نوع المحضر</th>
+                                    <th class="p-3" data-i18n="th_parties">الأطراف</th>
+                                    <th class="p-3" data-i18n="th_saved_at">تاريخ ووقت الحفظ</th>
+                                    <th class="p-3 text-center" data-i18n="th_pdf_actions">إجراءات (تحميل PDF / حذف)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-list"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
+            <!-- 7. قسم سجل التدقيق غير القابل للتعديل (Audit Trail) -->
             <div id="tab-audit" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                        <h2 class="text-lg font-bold text-emerald-900" data-i18n="audit_title">سجل التدقيق</h2>
-                        <button onclick="exportAuditJSON()" class="bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg"><i class="fas fa-download"></i> <span data-i18n="audit_export">تصدير JSON</span></button>
+                        <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+                            <i class="fas fa-shield-alt text-emerald-600"></i> <span data-i18n="audit_title">سجل التدقيق وسلاسل الإثبات (SHA-256 Audit Trail)</span>
+                        </h2>
+                        <button onclick="exportAuditJSON()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                            <i class="fas fa-download"></i> <span data-i18n="audit_export">تصدير سجل الإثبات (JSON)</span>
+                        </button>
                     </div>
-                    <p class="text-xs text-gray-600" data-i18n="audit_desc"></p>
-                    <div class="overflow-x-auto"><table class="w-full text-start border-collapse text-xs"><thead><tr class="bg-gray-100 border-b"><th class="p-2.5" data-i18n="audit_time">الوقت</th><th class="p-2.5" data-i18n="audit_action">الإجراء</th><th class="p-2.5" data-i18n="audit_details">التفاصيل</th><th class="p-2.5" data-i18n="audit_hash">SHA-256</th></tr></thead><tbody id="audit-list"></tbody></table></div>
+                    <p class="text-xs text-gray-600" data-i18n="audit_desc">كل إجراء يتم ختمه زمنياً وربطه ببصمة SHA-256 للسجل السابق لضمان النزاهة وعدم التلاعب.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-2.5" data-i18n="audit_time">الوقت والتاريخ</th>
+                                    <th class="p-2.5" data-i18n="audit_action">الإجراء</th>
+                                    <th class="p-2.5" data-i18n="audit_details">التفاصيل</th>
+                                    <th class="p-2.5" data-i18n="audit_hash">رمز التحقق (SHA-256)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-list"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
-
     <script>
-        const DEFAULT_SB_URL = 'https://fndxbogqglkenpplcjic.supabase.co';
-        const DEFAULT_SB_KEY = 'sb_publishable_m7lknw5WY_UvWXhXB5Hoyg_uyYoHgNj';
-
         const I18N = {
-            ar: { page_title:'محفظة الوسيط القضائي', default_authority:'منصة الوساطة الرقمية المعتمدة', default_center:'المركز الدولي للوساطة والتوفيق', default_mediator:'الوسيط المعتمد', auth_title:'بوابة منصة الوساطة العالمية (SaaS)', auth_login:'تسجيل الدخول', auth_signup:'إنشاء حساب جديد', auth_logout:'خروج', org_name_lbl:'اسم المركز / مكتب الوساطة', org_country_lbl:'الدولة (ISO)', auth_email:'البريد الإلكتروني', auth_password:'كلمة المرور', demo_btn:'وضع العرض التجريبي للمحكّمين (Demo Mode)', cloud_settings:'الإعدادات', cfg_title:'إعداد الربط السحابي والهوية', cfg_key_ph:'الصق مفتاح Publishable هنا...', cfg_authority_lbl:'الجهة', cfg_center_lbl:'اسم المركز', cfg_mediator_lbl:'اسم الوسيط', cfg_badge_lbl:'الشارة', cfg_save:'حفظ وبدء المزامنة', cancel_btn:'إلغاء', system_label:'النظام:', app_name:'محفظة الوسيط القضائي', tab_kpis:'مؤشرات الأداء', tab_cases:'القضايا', tab_sessions:'الجلسات', tab_ai:'مساعد AI', tab_solh:'محضر صلح', tab_nosolh:'عدم صلح', tab_archive:'الأرشيف', tab_audit:'التدقيق', kpi_title:'لوحة مؤشرات الأداء', kpi_total_cases:'إجمالي القضايا', kpi_settlement_rate:'نسبة التسوية', kpi_avg_duration:'متوسط المدة', kpi_sessions_count:'الجلسات', kpi_notif_progress:'تأكيد التبليغ', kpi_solved_vs_active:'المحلولة / الجارية', kpi_days_unit:'يوم', ai_title:'مساعد الصياغة المحايد', ai_disclaimer:'إشعار: الذكاء الاصطناعي مساعد فقط وليس حكماً.', ai_analyze_btn:'تحليل واقتراح صياغة', ai_apply_btn:'إدراج في المحضر', ai_summary_hdr:'تلخيص', ai_conflicts_hdr:'تعارض', ai_draft_hdr:'مسودة', audit_title:'سجل التدقيق (SHA-256)', audit_export:'تصدير JSON', audit_desc:'سلسلة إثبات مرتبطة بـ SHA-256.', audit_time:'الوقت', audit_action:'الإجراء', audit_details:'التفاصيل', audit_hash:'Hash', new_case_title:'تسجيل قضية', case_num_lbl:'رقم القضية', case_parties_lbl:'الأطراف', case_dt_lbl:'التاريخ', case_status_lbl:'الحالة', status_active:'جارية', status_pending:'معلقة', status_solved:'مفصولة / تم الصلح', case_notes_lbl:'ملاحظات', save_case_btn:'حفظ القضية', update_case_btn:'تحديث', active_cases_title:'القضايا الجارية', solved_cases_title:'القضايا المحلولة', th_case_num:'رقم القضية', th_parties:'الأطراف', th_added_at:'التاريخ', th_status:'الحالة', th_notes:'ملاحظات', th_solved_at:'تاريخ الصلح', th_actions:'إجراءات', mark_solved:'تم الصلح', sessions_title:'جدول الجلسات', session_dt_lbl:'التاريخ', session_place_lbl:'المكان', session_type_lbl:'النوع', att_joint:'مشتركة', att_single:'منفردة', session_parties_lbl:'الأطراف', session_notif_lbl:'التبليغ', notif_done:'تم التبليغ', notif_wait:'بانتظار التأكيد', add_session_btn:'إضافة موعد', update_session_btn:'تحديث', th_place:'المكان', th_att_parties:'الأطراف', th_notif:'التبليغ', solh_heading:'محضر صلح نهائي', nosolh_heading:'محضر عدم الصلح', party1_lbl:'الطرف الأول', party2_lbl:'الطرف الثاني', save_print_solh:'حفظ وطباعة', save_print_nosolh:'حفظ وطباعة', doc_mediator:'أمام الوسيط:', solh_body_1:'اتفاق ودي:', solh_terms_lbl:'البنود:', nosolh_body_1:'تعذر الصلح:', nosolh_reasons_lbl:'الأسباب:', archive_title:'أرشيف المحاضر', th_report_type:'النوع', th_saved_at:'التاريخ', th_pdf_actions:'إجراءات', download_pdf:'PDF', confirm_delete:'تأكيد الحذف؟', versus:'ضد', locale:'ar-DZ' },
-            fr: { page_title:'Portefeuille du Médiateur', default_authority:'Plateforme de Médiation', default_center:'Centre de Médiation', default_mediator:'Médiateur Accrédité', auth_title:'Portail SaaS Mondial', auth_login:'Connexion', auth_signup:'Créer un compte', auth_logout:'Déconnexion', org_name_lbl:'Nom du centre', org_country_lbl:'Pays (ISO)', auth_email:'E-mail', auth_password:'Mot de passe', demo_btn:'Mode Démo (Évaluateurs)', cloud_settings:'Paramètres', cfg_title:'Cloud & Identité', cfg_key_ph:'Clé Publishable...', cfg_authority_lbl:'Autorité', cfg_center_lbl:'Centre', cfg_mediator_lbl:'Médiateur', cfg_badge_lbl:'Badge', cfg_save:'Enregistrer', cancel_btn:'Annuler', system_label:'Système:', app_name:'Portefeuille du Médiateur', tab_kpis:'KPI', tab_cases:'Affaires', tab_sessions:'Séances', tab_ai:'IA', tab_solh:'Conciliation', tab_nosolh:'Non-Conciliation', tab_archive:'Archives', tab_audit:'Audit', kpi_title:'Tableau KPI', kpi_total_cases:'Total', kpi_settlement_rate:'Taux', kpi_avg_duration:'Durée', kpi_sessions_count:'Séances', kpi_notif_progress:'Notifications', kpi_solved_vs_active:'Résolues / En cours', kpi_days_unit:'j', ai_title:'Assistant IA neutre', ai_disclaimer:'Avis : IA consultative uniquement.', ai_analyze_btn:'Analyser', ai_apply_btn:'Insérer', ai_summary_hdr:'Synthèse', ai_conflicts_hdr:'Conflits', ai_draft_hdr:'Projet', audit_title:'Journal d’audit', audit_export:'Export JSON', audit_desc:'Chaîne SHA-256.', audit_time:'Date', audit_action:'Action', audit_details:'Détails', audit_hash:'Hash', new_case_title:'Nouvelle affaire', case_num_lbl:'N° Affaire', case_parties_lbl:'Parties', case_dt_lbl:'Date', case_status_lbl:'État', status_active:'En cours', status_pending:'Suspendue', status_solved:'مفصولة / تم الصلح', case_notes_lbl:'Notes', save_case_btn:'Enregistrer', update_case_btn:'Mettre à jour', active_cases_title:'Affaires en cours', solved_cases_title:'Affaires résolues', th_case_num:'N°', th_parties:'Parties', th_added_at:'Date', th_status:'État', th_notes:'Notes', th_solved_at:'Date', th_actions:'Actions', mark_solved:'Conciliée', sessions_title:'Séances', session_dt_lbl:'Date', session_place_lbl:'Lieu', session_type_lbl:'Type', att_joint:'Conjointe', att_single:'Individuelle', session_parties_lbl:'Parties', session_notif_lbl:'Statut', notif_done:'Notifié', notif_wait:'En attente', add_session_btn:'Ajouter', update_session_btn:'Mettre à jour', th_place:'Lieu', th_att_parties:'Parties', th_notif:'Statut', solh_heading:'PV de Conciliation', nosolh_heading:'PV de Non-Conciliation', party1_lbl:'Partie 1', party2_lbl:'Partie 2', save_print_solh:'Archiver & Imprimer', save_print_nosolh:'Archiver & Imprimer', doc_mediator:'Médiateur :', solh_body_1:'Accord :', solh_terms_lbl:'Clauses :', nosolh_body_1:'Échec :', nosolh_reasons_lbl:'Motifs :', archive_title:'Archives', th_report_type:'Type', th_saved_at:'Date', th_pdf_actions:'Actions', download_pdf:'PDF', confirm_delete:'Supprimer ?', versus:'c/', locale:'fr-FR' },
-            en: { page_title:'Mediator Portfolio', default_authority:'Digital Mediation Platform', default_center:'Mediation Center', default_mediator:'Accredited Mediator', auth_title:'Global Mediation SaaS Portal', auth_login:'Sign In', auth_signup:'Create Account', auth_logout:'Sign Out', org_name_lbl:'Organization Name', org_country_lbl:'Country (ISO)', auth_email:'Email', auth_password:'Password', demo_btn:'Evaluator Demo Mode', cloud_settings:'Settings', cfg_title:'Cloud & Identity', cfg_key_ph:'Paste Publishable key...', cfg_authority_lbl:'Authority', cfg_center_lbl:'Center', cfg_mediator_lbl:'Mediator', cfg_badge_lbl:'Badge', cfg_save:'Save & Sync', cancel_btn:'Cancel', system_label:'System:', app_name:'Mediator Portfolio', tab_kpis:'KPIs', tab_cases:'Cases', tab_sessions:'Sessions', tab_ai:'AI Assist', tab_solh:'Settlement', tab_nosolh:'Non-Settlement', tab_archive:'Archive', tab_audit:'Audit', kpi_title:'KPI Dashboard', kpi_total_cases:'Total Cases', kpi_settlement_rate:'Settlement Rate', kpi_avg_duration:'Avg. Duration', kpi_sessions_count:'Sessions', kpi_notif_progress:'Notice Rate', kpi_solved_vs_active:'Settled / Active', kpi_days_unit:'days', ai_title:'Neutral AI Assist', ai_disclaimer:'Notice: AI is advisory only.', ai_analyze_btn:'Analyze & Draft', ai_apply_btn:'Insert Draft', ai_summary_hdr:'Summary', ai_conflicts_hdr:'Conflicts', ai_draft_hdr:'Draft', audit_title:'Audit Trail (SHA-256)', audit_export:'Export JSON', audit_desc:'Tamper-evident hash chain.', audit_time:'Time', audit_action:'Action', audit_details:'Details', audit_hash:'Hash', new_case_title:'New Case', case_num_lbl:'Case No.', case_parties_lbl:'Parties', case_dt_lbl:'Date', case_status_lbl:'Status', status_active:'Active', status_pending:'Pending', status_solved:'مفصولة / تم الصلح', case_notes_lbl:'Notes', save_case_btn:'Save Case', update_case_btn:'Update', active_cases_title:'Active Cases', solved_cases_title:'Settled Cases', th_case_num:'Case No.', th_parties:'Parties', th_added_at:'Date', th_status:'Status', th_notes:'Notes', th_solved_at:'Settled At', th_actions:'Actions', mark_solved:'Settled', sessions_title:'Sessions', session_dt_lbl:'Date', session_place_lbl:'Place', session_type_lbl:'Type', att_joint:'Joint', att_single:'Single', session_parties_lbl:'Parties', session_notif_lbl:'Notice', notif_done:'Notified', notif_wait:'Pending', add_session_btn:'Add Session', update_session_btn:'Update', th_place:'Place', th_att_parties:'Parties', th_notif:'Notice', solh_heading:'Settlement Report', nosolh_heading:'Non-Settlement Report', party1_lbl:'Party 1', party2_lbl:'Party 2', save_print_solh:'Save & Print', save_print_nosolh:'Save & Print', doc_mediator:'Mediator:', solh_body_1:'Agreement:', solh_terms_lbl:'Terms:', nosolh_body_1:'No settlement:', nosolh_reasons_lbl:'Reasons:', archive_title:'Archive', th_report_type:'Type', th_saved_at:'Date', th_pdf_actions:'Actions', download_pdf:'PDF', confirm_delete:'Delete?', versus:'vs.', locale:'en-GB' }
+            ar: {
+                page_title: 'محفظة الوسيط القضائي - منصة الوساطة الرقمية',
+                default_authority: 'منصة الوساطة الرقمية المعتمدة',
+                default_center: 'المركز الدولي للوساطة والتوفيق',
+                default_mediator: 'الوسيط المعتمد',
+                cfg_title: 'إعداد الربط السحابي والهوية',
+                cfg_desc: 'أدخل بيانات مشروعك في Supabase لضمان المزامنة بين الحاسوب والهاتف:',
+                cfg_key_ph: 'الصق المفتاح هنا...',
+                cfg_org_section: 'تخصيص بيانات المركز والوسيط (اختياري):',
+                cfg_authority_lbl: 'الجهة / الإطار القانوني',
+                cfg_center_lbl: 'اسم المركز / الهيئة',
+                cfg_mediator_lbl: 'اسم الوسيط',
+                cfg_badge_lbl: 'الشارة',
+                cfg_save: 'حفظ وبدء المزامنة الفورية',
+                cfg_missing: 'الرجاء إدخال بيانات الاتصال بشكل صحيح!',
+                cfg_error: 'خطأ في الاتصال بالسحابة.',
+                system_label: 'النظام الرقمي المبتكر:',
+                app_name: 'محفظة الوسيط القضائي',
+                cloud_synced: 'متزامن سحابياً 100%',
+                cloud_settings: 'إعدادات السحابة والهوية',
+                tab_kpis: 'مؤشرات الأداء',
+                tab_cases: 'القضايا والملفات',
+                tab_sessions: 'الجلسات والمواعيد',
+                tab_ai: 'مساعد الوساطة الذكي',
+                tab_solh: 'محضر الصلح',
+                tab_nosolh: 'محضر عدم الصلح',
+                tab_archive: 'أرشيف المحاضر (PDF)',
+                tab_audit: 'سجل التدقيق',
+                kpi_title: 'لوحة مؤشرات أداء الوساطة (KPIs)',
+                kpi_total_cases: 'إجمالي القضايا',
+                kpi_settlement_rate: 'نسبة التسوية الودية',
+                kpi_avg_duration: 'متوسط مدة الوساطة',
+                kpi_sessions_count: 'الجلسات المجدولة',
+                kpi_notif_progress: 'معدل تأكيد التبليغ والاستدعاء',
+                kpi_solved_vs_active: 'القضايا المحلولة مقابل الجارية',
+                kpi_days_unit: 'يوم',
+                ai_title: 'مساعد الصياغة والتلخيص المحايد (AI Mediation Assist)',
+                ai_disclaimer: 'إشعار: الذكاء الاصطناعي أداة مساعدة فقط وليس حكماً؛ القرار النهائي للوسيط والأطراف.',
+                ai_p1_lbl: 'موقف / مطالب الطرف الأول',
+                ai_p1_ph: 'أدخل مطالب الطرف الأول أو نقاطه الرئيسية...',
+                ai_p2_lbl: 'موقف / مطالب الطرف الثاني',
+                ai_p2_ph: 'أدخل مطالب الطرف الثاني أو تحفظاته...',
+                ai_analyze_btn: 'تحليل النقاط واقتراح صياغة محايدة',
+                ai_apply_btn: 'إدراج الصياغة في محضر الصلح',
+                ai_summary_hdr: 'تلخيص نقاط الخلاف',
+                ai_conflicts_hdr: 'مؤشرات تعارض محتملة',
+                ai_draft_hdr: 'مسودة اتفاق محايدة مقترحة',
+                audit_title: 'سجل التدقيق وسلاسل الإثبات (SHA-256 Audit Trail)',
+                audit_export: 'تصدير سجل الإثبات (JSON)',
+                audit_desc: 'كل إجراء يتم ختمه زمنياً وربطه ببصمة SHA-256 للسجل السابق لضمان النزاهة وعدم التلاعب.',
+                audit_time: 'الوقت والتاريخ',
+                audit_action: 'الإجراء',
+                audit_details: 'التفاصيل',
+                audit_hash: 'رمز التحقق (SHA-256)',
+                new_case_title: 'تسجيل قضية وساطة جديدة',
+                case_num_lbl: 'رقم القضية / الملف',
+                case_num_ph: 'مثال: 2026/45',
+                case_parties_lbl: 'أطراف النزاع',
+                case_parties_ph: 'مثال: شركة أ ضد السيد ب',
+                case_dt_lbl: 'تاريخ ووقت تسجيل القضية',
+                case_status_lbl: 'حالة القضية',
+                status_active: 'جارية (قيد الوساطة)',
+                status_pending: 'معلقة',
+                status_solved: 'مفصولة / تم الصلح',
+                case_notes_lbl: 'ملاحظات أولية',
+                case_notes_ph: 'موضوع النزاع باختصار',
+                save_case_btn: 'حفظ القضية سحابياً',
+                update_case_btn: 'تحديث القضية',
+                cancel_btn: 'إلغاء',
+                active_cases_title: 'القضايا الجارية والمسجلة سحابياً',
+                solved_cases_title: 'القضايا المحلولة (تم الصلح فيها)',
+                th_case_num: 'رقم القضية',
+                th_parties: 'أطراف النزاع',
+                th_added_at: 'تاريخ ووقت الإضافة',
+                th_status: 'الحالة',
+                th_notes: 'ملاحظات',
+                th_solved_at: 'تاريخ ووقت إتمام الصلح',
+                th_actions: 'إجراءات',
+                mark_solved: 'تم الصلح',
+                sessions_title: 'جدول الجلسات والمواعيد وحالة التبليغ',
+                session_case_ph: 'رقم القضية المرتبطة',
+                session_dt_lbl: 'تاريخ ووقت الجلسة',
+                session_place_lbl: 'مكان الجلسة',
+                session_place_ph: 'مثال: مكتب الوسيط',
+                session_type_lbl: 'طبيعة حضور الأطراف',
+                att_joint: 'جلسة مشتركة مع الطرفين',
+                att_single: 'جلسة منفردة مع طرف واحد',
+                session_parties_lbl: 'أسماء الأطراف المعنية بالحضور',
+                session_parties_ph: 'اسم الطرف الحاضر تحديداً',
+                session_notif_lbl: 'حالة التبليغ والاستدعاء',
+                notif_done: 'تم الاستدعاء والتبليغ',
+                notif_wait: 'في انتظار التأكيد',
+                add_session_btn: 'إضافة موعد سحابياً',
+                update_session_btn: 'تحديث الموعد سحابياً',
+                th_place: 'المكان',
+                th_att_parties: 'طبيعة الحضور والأطراف',
+                th_notif: 'حالة التبليغ',
+                solh_heading: 'محضر صلح نهائي',
+                nosolh_heading: 'محضر عدم الصلح',
+                party1_lbl: 'الطرف الأول',
+                party1_ph: 'اسم وصفة الطرف الأول',
+                party2_lbl: 'الطرف الثاني',
+                party2_ph: 'اسم وصفة الطرف الثاني',
+                solh_details_lbl: 'بنود ومضمون اتفاق الصلح',
+                solh_details_ph: 'تفاصيل الاتفاق الودي...',
+                nosolh_details_lbl: 'أسباب تعذر الصلح',
+                nosolh_details_ph: 'أسباب عدم التوصل لتسوية...',
+                save_print_solh: 'حفظ بالأرشيف ومعاينة وطباعة محضر الصلح',
+                save_print_nosolh: 'حفظ بالأرشيف ومعاينة وطباعة محضر عدم الصلح',
+                doc_day_prefix: 'إنه في يوم',
+                doc_time_prefix: 'على الساعة',
+                doc_mediator: 'أمام السيد/ة الوسيط:',
+                doc_parties_intro: 'حضر كل من الطرفين:',
+                doc_file_prefix: 'في الملف رقم:',
+                doc_file_suffix: 'المتعلق بنزاع بين الطرفين.',
+                solh_body_1: 'بعد مساعي الوساطة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:',
+                solh_terms_lbl: 'بنود الصلح واتفاق الطرفين:',
+                solh_body_2: 'وعليه أُثبت هذا المحضر لإقراره وفقاً للتشريع المعمول به.',
+                nosolh_body_1: 'بعد استنفار كافة جهود الوساطة وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:',
+                nosolh_reasons_lbl: 'أسباب تعذر الصلح:',
+                nosolh_body_2: 'وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات الاعتيادية.',
+                sig_p1: 'إمضاء الطرف الأول:',
+                sig_p2: 'إمضاء الطرف الثاني:',
+                sig_med: 'الوسيط المعتمد (ختم وتوقيع):',
+                archive_title: 'أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF مع QR و Hash)',
+                th_report_type: 'نوع المحضر',
+                th_saved_at: 'تاريخ ووقت الحفظ',
+                th_pdf_actions: 'إجراءات (تحميل PDF / حذف)',
+                download_pdf: 'تحميل PDF',
+                confirm_delete: 'هل أنت متأكد من الحذف نهائياً من السحابة؟',
+                versus: 'ضد',
+                locale: 'ar-DZ'
+            },
+            fr: {
+                page_title: 'Portefeuille du Médiateur - Plateforme Numérique',
+                default_authority: 'Plateforme de Médiation Numérique',
+                default_center: 'Centre de Médiation & Conciliation',
+                default_mediator: 'Médiateur Accrédité',
+                cfg_title: 'Configuration Cloud & Identité',
+                cfg_desc: 'Saisissez les paramètres de votre projet Supabase pour la synchronisation :',
+                cfg_key_ph: 'Collez la clé ici...',
+                cfg_org_section: 'Personnalisation du centre et du médiateur (optionnel) :',
+                cfg_authority_lbl: 'Autorité / Cadre',
+                cfg_center_lbl: 'Nom du centre / bureau',
+                cfg_mediator_lbl: 'Nom du médiateur',
+                cfg_badge_lbl: 'Badge',
+                cfg_save: 'Enregistrer et démarrer la synchronisation',
+                cfg_missing: 'Veuillez saisir des identifiants valides.',
+                cfg_error: 'Erreur de connexion au cloud.',
+                system_label: 'Système numérique :',
+                app_name: 'Portefeuille du Médiateur',
+                cloud_synced: 'Synchronisé Cloud 100%',
+                cloud_settings: 'Paramètres Cloud & Identité',
+                tab_kpis: 'Indicateurs KPI',
+                tab_cases: 'Affaires & Dossiers',
+                tab_sessions: 'Séances & Rendez-vous',
+                tab_ai: 'Assistant IA',
+                tab_solh: 'PV de Conciliation',
+                tab_nosolh: 'PV de Non-Conciliation',
+                tab_archive: 'Archives (PDF)',
+                tab_audit: 'Journal d’audit',
+                kpi_title: 'Tableau de bord des performances (KPI)',
+                kpi_total_cases: 'Total des affaires',
+                kpi_settlement_rate: 'Taux de conciliation',
+                kpi_avg_duration: 'Durée moyenne',
+                kpi_sessions_count: 'Séances planifiées',
+                kpi_notif_progress: 'Taux de notification confirmée',
+                kpi_solved_vs_active: 'Affaires résolues vs en cours',
+                kpi_days_unit: 'j',
+                ai_title: 'Assistant de rédaction neutre (AI Mediation Assist)',
+                ai_disclaimer: 'Avis : L’IA est un outil d’aide et non un juge ; la décision finale revient au médiateur et aux parties.',
+                ai_p1_lbl: 'Position / demandes de la 1re partie',
+                ai_p1_ph: 'Saisissez les points clés de la première partie...',
+                ai_p2_lbl: 'Position / demandes de la 2e partie',
+                ai_p2_ph: 'Saisissez les points clés ou réserves de la deuxième partie...',
+                ai_analyze_btn: 'Analyser et proposer une formulation neutre',
+                ai_apply_btn: 'Insérer dans le PV de conciliation',
+                ai_summary_hdr: 'Synthèse des points de désaccord',
+                ai_conflicts_hdr: 'Contradictions potentielles détectées',
+                ai_draft_hdr: 'Projet d’accord neutre proposé',
+                audit_title: 'Journal d’audit infalsifiable (SHA-256 Audit Trail)',
+                audit_export: 'Exporter la preuve (JSON)',
+                audit_desc: 'Chaque action est horodatée et chaînée via SHA-256 à l’entrée précédente pour garantir l’intégrité.',
+                audit_time: 'Date et heure',
+                audit_action: 'Action',
+                audit_details: 'Détails',
+                audit_hash: 'Empreinte (SHA-256)',
+                new_case_title: 'Enregistrer une nouvelle affaire de médiation',
+                case_num_lbl: 'N° d’affaire / Dossier',
+                case_num_ph: 'Ex. : 2026/45',
+                case_parties_lbl: 'Parties au litige',
+                case_parties_ph: 'Ex. : Société A c/ M. B',
+                case_dt_lbl: 'Date et heure d’enregistrement',
+                case_status_lbl: 'État de l’affaire',
+                status_active: 'En cours (médiation)',
+                status_pending: 'Suspendue',
+                status_solved: 'Classée / Conciliée',
+                case_notes_lbl: 'Notes initiales',
+                case_notes_ph: 'Objet du litige en bref',
+                save_case_btn: 'Enregistrer dans le cloud',
+                update_case_btn: 'Mettre à jour l’affaire',
+                cancel_btn: 'Annuler',
+                active_cases_title: 'Affaires en cours synchronisées',
+                solved_cases_title: 'Affaires résolues (conciliation aboutie)',
+                th_case_num: 'N° Affaire',
+                th_parties: 'Parties',
+                th_added_at: 'Date d’ajout',
+                th_status: 'État',
+                th_notes: 'Notes',
+                th_solved_at: 'Date de conciliation',
+                th_actions: 'Actions',
+                mark_solved: 'Conciliée',
+                sessions_title: 'Planning des séances et notifications',
+                session_case_ph: 'N° d’affaire lié',
+                session_dt_lbl: 'Date et heure de la séance',
+                session_place_lbl: 'Lieu de la séance',
+                session_place_ph: 'Ex. : Bureau du médiateur',
+                session_type_lbl: 'Nature de présence',
+                att_joint: 'Séance conjointe avec les deux parties',
+                att_single: 'Séance individuelle avec une partie',
+                session_parties_lbl: 'Parties convoquées',
+                session_parties_ph: 'Nom exact de la partie présente',
+                session_notif_lbl: 'État de convocation',
+                notif_done: 'Convoqué et notifié',
+                notif_wait: 'En attente de confirmation',
+                add_session_btn: 'Ajouter au cloud',
+                update_session_btn: 'Mettre à jour dans le cloud',
+                th_place: 'Lieu',
+                th_att_parties: 'Présence & Parties',
+                th_notif: 'Notification',
+                solh_heading: 'Procès-verbal de conciliation définitif',
+                nosolh_heading: 'Procès-verbal de non-conciliation',
+                party1_lbl: 'Première partie',
+                party1_ph: 'Nom et qualité de la 1re partie',
+                party2_lbl: 'Deuxième partie',
+                party2_ph: 'Nom et qualité de la 2e partie',
+                solh_details_lbl: 'Termes de l’accord de conciliation',
+                solh_details_ph: 'Détails de l’accord amiable...',
+                nosolh_details_lbl: 'Motifs d’échec de la conciliation',
+                nosolh_details_ph: 'Raisons de l’absence d’accord...',
+                save_print_solh: 'Archiver, apercevoir et imprimer le PV de conciliation',
+                save_print_nosolh: 'Archiver, apercevoir et imprimer le PV de non-conciliation',
+                doc_day_prefix: 'Le',
+                doc_time_prefix: 'à',
+                doc_mediator: 'Devant le/la Médiateur :',
+                doc_parties_intro: 'Ont comparu les deux parties :',
+                doc_file_prefix: 'Dans le dossier n° :',
+                doc_file_suffix: 'relatif au litige entre les parties.',
+                solh_body_1: 'Après démarches de médiation et rapprochement des points de vue, les parties sont parvenues à un accord amiable complet :',
+                solh_terms_lbl: 'Clauses de conciliation :',
+                solh_body_2: 'En foi de quoi le présent PV est dressé conformément à la législation en vigueur.',
+                nosolh_body_1: 'Malgré les efforts de médiation déployés, aucun accord amiable n’a pu aboutir :',
+                nosolh_reasons_lbl: 'Motifs de non-conciliation :',
+                nosolh_body_2: 'Le présent PV est établi pour constater l’échec de la conciliation et la reprise de la procédure.',
+                sig_p1: 'Signature 1re partie :',
+                sig_p2: 'Signature 2e partie :',
+                sig_med: 'Médiateur Accrédité (cachet & signature) :',
+                archive_title: 'Archives des PV (PDF avec QR et Hash)',
+                th_report_type: 'Type de PV',
+                th_saved_at: 'Date d’archivage',
+                th_pdf_actions: 'Actions (PDF / Supprimer)',
+                download_pdf: 'PDF',
+                confirm_delete: 'Confirmer la suppression définitive du cloud ?',
+                versus: 'c/',
+                locale: 'fr-FR'
+            },
+            en: {
+                page_title: 'Mediator Portfolio - Digital Mediation Platform',
+                default_authority: 'Digital Mediation Platform',
+                default_center: 'Mediation & Conciliation Center',
+                default_mediator: 'Accredited Mediator',
+                cfg_title: 'Cloud & Identity Settings',
+                cfg_desc: 'Enter your Supabase project credentials for cross-device sync:',
+                cfg_key_ph: 'Paste anon key here...',
+                cfg_org_section: 'Center & Mediator Branding (optional):',
+                cfg_authority_lbl: 'Authority / Framework',
+                cfg_center_lbl: 'Center / Office Name',
+                cfg_mediator_lbl: 'Mediator Name',
+                cfg_badge_lbl: 'Badge',
+                cfg_save: 'Save & Start Live Sync',
+                cfg_missing: 'Please enter valid connection details.',
+                cfg_error: 'Cloud connection error.',
+                system_label: 'Digital System:',
+                app_name: 'Mediator Portfolio',
+                cloud_synced: '100% Cloud Synced',
+                cloud_settings: 'Cloud & Identity Settings',
+                tab_kpis: 'KPI Dashboard',
+                tab_cases: 'Cases & Files',
+                tab_sessions: 'Sessions & Schedules',
+                tab_ai: 'AI Assist',
+                tab_solh: 'Settlement Report',
+                tab_nosolh: 'Non-Settlement Report',
+                tab_archive: 'Report Archive (PDF)',
+                tab_audit: 'Audit Trail',
+                kpi_title: 'Mediation Performance Dashboard (KPIs)',
+                kpi_total_cases: 'Total Cases',
+                kpi_settlement_rate: 'Settlement Rate',
+                kpi_avg_duration: 'Avg. Duration',
+                kpi_sessions_count: 'Scheduled Sessions',
+                kpi_notif_progress: 'Notice Confirmation Rate',
+                kpi_solved_vs_active: 'Settled vs. Active Cases',
+                kpi_days_unit: 'days',
+                ai_title: 'Neutral Drafting & Summary (AI Mediation Assist)',
+                ai_disclaimer: 'Notice: AI is an assistive tool only and not a judge; final decisions belong to the mediator and parties.',
+                ai_p1_lbl: 'First Party Position / Requests',
+                ai_p1_ph: 'Enter first party claims or key points...',
+                ai_p2_lbl: 'Second Party Position / Requests',
+                ai_p2_ph: 'Enter second party response or concerns...',
+                ai_analyze_btn: 'Analyze & Suggest Neutral Draft',
+                ai_apply_btn: 'Insert Draft into Settlement Report',
+                ai_summary_hdr: 'Dispute Points Summary',
+                ai_conflicts_hdr: 'Potential Conflicts Detected',
+                ai_draft_hdr: 'Suggested Neutral Agreement Draft',
+                audit_title: 'Tamper-Evident Audit Trail (SHA-256)',
+                audit_export: 'Export Proof Log (JSON)',
+                audit_desc: 'Every action is timestamped and chained via SHA-256 to the previous entry to ensure integrity.',
+                audit_time: 'Timestamp',
+                audit_action: 'Action',
+                audit_details: 'Details',
+                audit_hash: 'Verification Hash (SHA-256)',
+                new_case_title: 'Register New Mediation Case',
+                case_num_lbl: 'Case / File Number',
+                case_num_ph: 'e.g. 2026/45',
+                case_parties_lbl: 'Disputing Parties',
+                case_parties_ph: 'e.g. Company A vs. Mr. B',
+                case_dt_lbl: 'Registration Date & Time',
+                case_status_lbl: 'Case Status',
+                status_active: 'Active (In Mediation)',
+                status_pending: 'Pending',
+                status_solved: 'Settled / Closed',
+                case_notes_lbl: 'Initial Notes',
+                case_notes_ph: 'Brief dispute summary',
+                save_case_btn: 'Save Case to Cloud',
+                update_case_btn: 'Update Case',
+                cancel_btn: 'Cancel',
+                active_cases_title: 'Active Cloud-Synced Cases',
+                solved_cases_title: 'Settled Cases',
+                th_case_num: 'Case No.',
+                th_parties: 'Parties',
+                th_added_at: 'Date Added',
+                th_status: 'Status',
+                th_notes: 'Notes',
+                th_solved_at: 'Settlement Date',
+                th_actions: 'Actions',
+                mark_solved: 'Settled',
+                sessions_title: 'Sessions Schedule & Notification Status',
+                session_case_ph: 'Linked case number',
+                session_dt_lbl: 'Session Date & Time',
+                session_place_lbl: 'Session Location',
+                session_place_ph: 'e.g. Mediator Office',
+                session_type_lbl: 'Attendance Nature',
+                att_joint: 'Joint session with both parties',
+                att_single: 'Individual session with one party',
+                session_parties_lbl: 'Parties Required to Attend',
+                session_parties_ph: 'Exact name of attending party',
+                session_notif_lbl: 'Notice Status',
+                notif_done: 'Summoned & Notified',
+                notif_wait: 'Awaiting Confirmation',
+                add_session_btn: 'Add Session to Cloud',
+                update_session_btn: 'Update Session in Cloud',
+                th_place: 'Location',
+                th_att_parties: 'Attendance & Parties',
+                th_notif: 'Notice',
+                solh_heading: 'Final Settlement Report',
+                nosolh_heading: 'Non-Settlement Report',
+                party1_lbl: 'First Party',
+                party1_ph: 'Name and capacity of first party',
+                party2_lbl: 'Second Party',
+                party2_ph: 'Name and capacity of second party',
+                solh_details_lbl: 'Settlement Terms & Agreement',
+                solh_details_ph: 'Amicable agreement details...',
+                nosolh_details_lbl: 'Reasons for Non-Settlement',
+                nosolh_details_ph: 'Reasons no settlement was reached...',
+                save_print_solh: 'Archive, Preview & Print Settlement Report',
+                save_print_nosolh: 'Archive, Preview & Print Non-Settlement Report',
+                doc_day_prefix: 'On',
+                doc_time_prefix: 'at',
+                doc_mediator: 'Before Mediator:',
+                doc_parties_intro: 'The following parties appeared:',
+                doc_file_prefix: 'In File No.:',
+                doc_file_suffix: 'concerning the dispute between the parties.',
+                solh_body_1: 'Following mediation efforts, both parties reached a comprehensive amicable agreement:',
+                solh_terms_lbl: 'Settlement Terms:',
+                solh_body_2: 'Accordingly, this report is recorded pursuant to applicable law.',
+                nosolh_body_1: 'After exhausting mediation efforts, no amicable settlement could be reached:',
+                nosolh_reasons_lbl: 'Reasons for Non-Settlement:',
+                nosolh_body_2: 'This report is issued to record non-settlement and resume ordinary proceedings.',
+                sig_p1: 'First Party Signature:',
+                sig_p2: 'Second Party Signature:',
+                sig_med: 'Accredited Mediator (Seal & Sign):',
+                archive_title: 'Saved Reports Archive (PDF with QR & Hash)',
+                th_report_type: 'Report Type',
+                th_saved_at: 'Saved Date',
+                th_pdf_actions: 'Actions (PDF / Delete)',
+                download_pdf: 'PDF',
+                confirm_delete: 'Permanently delete this record from the cloud?',
+                versus: 'vs.',
+                locale: 'en-GB'
+            }
         };
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
-        let authMode = 'signup';
-        let isDemoMode = false;
         let supabaseClient = null;
-        let currentUser = null;
-        let currentOrgId = null;
         let cachedCases = [];
         let cachedSessions = [];
-        let cachedReports = [];
-        let cachedAudit = [];
 
-        function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key; }
-        function escapeHtml(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-        function getConfiguredKey() {
-            const stored = (localStorage.getItem('sb_key') || '').trim();
-            if (stored) return stored;
-            if (DEFAULT_SB_KEY && !DEFAULT_SB_KEY.includes('PASTE_FULL_PUBLISHABLE_KEY_HERE')) return DEFAULT_SB_KEY.trim();
-            return '';
-        }
-
-        function setSyncBadge(mode) {
-            const badge = document.getElementById('sync-badge');
-            const text = document.getElementById('sync-text');
-            if (mode === 'cloud') {
-                badge.className = 'bg-emerald-800 text-xs px-3 py-1.5 rounded-full text-emerald-200 border border-emerald-400/40 font-semibold flex items-center gap-1.5';
-                text.textContent = 'EU Cloud Authenticated';
-            } else if (mode === 'demo') {
-                badge.className = 'bg-amber-900/90 text-xs px-3 py-1.5 rounded-full text-amber-300 border border-amber-400/40 font-semibold flex items-center gap-1.5';
-                text.textContent = 'Demo Mode (Local)';
-            } else {
-                badge.className = 'bg-gray-800 text-xs px-3 py-1.5 rounded-full text-gray-300 border border-gray-600 font-semibold flex items-center gap-1.5';
-                text.textContent = 'Offline / Sign In Required';
-            }
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
         }
 
         function getOrgInfo() {
@@ -397,7 +959,7 @@
                 authority: (localStorage.getItem('org_authority') || '').trim() || t('default_authority'),
                 center: (localStorage.getItem('org_center') || '').trim() || t('default_center'),
                 mediator: (localStorage.getItem('org_mediator') || '').trim() || t('default_mediator'),
-                badge: ((localStorage.getItem('org_badge') || '').trim() || 'EU').toUpperCase()
+                badge: ((localStorage.getItem('org_badge') || '').trim() || 'MED').toUpperCase()
             };
         }
 
@@ -411,6 +973,142 @@
             document.querySelectorAll('.doc-mediator-text').forEach(el => el.textContent = org.mediator);
         }
 
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        async function sha256Hex(text) {
+            const enc = new TextEncoder().encode(text);
+            const buf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getAuditLog() {
+            try { return JSON.parse(localStorage.getItem('med_audit_log') || '[]'); } catch { return []; }
+        }
+
+        async function recordAudit(action, details) {
+            const log = getAuditLog();
+            const prevHash = log.length ? log[0].hash : 'GENESIS';
+            const time = new Date().toISOString();
+            const payload = `${prevHash}|${time}|${action}|${details}`;
+            const hash = await sha256Hex(payload);
+            log.unshift({ time, action, details, prevHash, hash });
+            localStorage.setItem('med_audit_log', JSON.stringify(log.slice(0, 200)));
+            renderAuditLog();
+        }
+
+        function renderAuditLog() {
+            const tbody = document.getElementById('audit-list');
+            if (!tbody) return;
+            const log = getAuditLog();
+            tbody.innerHTML = log.map(entry => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2.5 text-gray-600 whitespace-nowrap">${escapeHtml(new Date(entry.time).toLocaleString(t('locale')))}</td>
+                    <td class="p-2.5 font-bold text-emerald-900">${escapeHtml(entry.action)}</td>
+                    <td class="p-2.5 text-gray-700">${escapeHtml(entry.details)}</td>
+                    <td class="p-2.5 font-mono text-[10px] text-emerald-800">${escapeHtml(entry.hash.slice(0, 20))}...</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportAuditJSON() {
+            const blob = new Blob([JSON.stringify(getAuditLog(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `audit_trail_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        function updateKPIs() {
+            const total = cachedCases.length;
+            const solved = cachedCases.filter(c => c.status === 'مفصولة / تم الصلح');
+            const active = total - solved.length;
+            const rate = total > 0 ? Math.round((solved.length / total) * 100) : 0;
+
+            let avgDays = '-';
+            const durations = [];
+            solved.forEach(c => {
+                if (c.created_at_time && c.solved_at) {
+                    const start = new Date(c.created_at_time);
+                    const end = new Date(c.solved_at);
+                    if (!isNaN(start) && !isNaN(end) && end >= start) {
+                        durations.push((end - start) / (1000 * 60 * 60 * 24));
+                    }
+                }
+            });
+            if (durations.length) {
+                avgDays = (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1) + ' ' + t('kpi_days_unit');
+            }
+
+            const totalSessions = cachedSessions.length;
+            const notified = cachedSessions.filter(s => s.notification_status === 'تم الاستدعاء والتبليغ').length;
+            const notifPct = totalSessions > 0 ? Math.round((notified / totalSessions) * 100) : 0;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-rate').textContent = rate + '%';
+            document.getElementById('kpi-duration').textContent = avgDays;
+            document.getElementById('kpi-sessions').textContent = totalSessions;
+            document.getElementById('kpi-notif-pct').textContent = notifPct + '%';
+            document.getElementById('kpi-notif-bar').style.width = notifPct + '%';
+            document.getElementById('kpi-ratio-text').textContent = `${solved.length} / ${active}`;
+            document.getElementById('kpi-solved-bar').style.width = rate + '%';
+        }
+
+        function runAiAssist() {
+            const p1 = (document.getElementById('ai-p1').value || '').trim();
+            const p2 = (document.getElementById('ai-p2').value || '').trim();
+            if (!p1 && !p2) return;
+
+            const conflictKeywords = ['رفض', 'مستحيل', 'لا أقبل', 'تعويض', 'تأخير', 'refus', 'impossible', 'rejet', 'indemnit', 'refuse', 'dispute', 'reject', 'delay', 'penalty'];
+            const combined = (p1 + ' ' + p2).toLowerCase();
+            const foundConflicts = conflictKeywords.filter(k => combined.includes(k));
+
+            const summary = currentLang === 'fr'
+                ? `1re partie : ${p1 || '—'} | 2e partie : ${p2 || '—'}.`
+                : currentLang === 'en'
+                    ? `First party: ${p1 || '—'} | Second party: ${p2 || '—'}.`
+                    : `ملخص الطرف الأول: ${p1 || '—'} | ملخص الطرف الثاني: ${p2 || '—'}.`;
+
+            const conflictsText = foundConflicts.length
+                ? (currentLang === 'fr'
+                    ? `Termes sensibles/contradictoires détectés : ${foundConflicts.join(', ')}. Recommandation : clarifier les échéances et montants.`
+                    : currentLang === 'en'
+                        ? `Sensitive/conflicting terms detected: ${foundConflicts.join(', ')}. Recommendation: clarify timelines and amounts.`
+                        : `تم رصد مؤشرات تعارض محتملة عند الكلمات: (${foundConflicts.join('، ')}). يُنصح بتوضيح الآجال والمبالغ كتابياً.`)
+                : (currentLang === 'fr'
+                    ? 'Aucun conflit lexical majeur détecté.'
+                    : currentLang === 'en'
+                        ? 'No major lexical conflicts detected.'
+                        : 'لا توجد مؤشرات تعارض لفظي حادة ظاهرة.');
+
+            const draft = currentLang === 'fr'
+                ? `Les parties conviennent de régler le différend à l’amiable en tenant compte des intérêts mutuels, avec un calendrier d’exécution vérifié par le médiateur : ${p1 ? 'engagement 1 (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' et engagement 2 (' + p2.slice(0, 60) + ')' : ''}.`
+                : currentLang === 'en'
+                    ? `Both parties agree to an amicable settlement balancing mutual interests under a verified timeline: ${p1 ? 'commitment 1 (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' and commitment 2 (' + p2.slice(0, 60) + ')' : ''}.`
+                    : `يتفق الطرفان على تسوية النزاع ودياً وبما يراعي المصالح المتبادلة وفق جدول زمني محدد: ${p1 ? 'التزام أول (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' والتزام ثانٍ (' + p2.slice(0, 60) + ')' : ''}.`;
+
+            document.getElementById('ai-summary-text').textContent = summary;
+            document.getElementById('ai-conflicts-text').textContent = conflictsText;
+            document.getElementById('ai-draft-text').textContent = draft;
+            document.getElementById('ai-output').classList.remove('hidden');
+            recordAudit('AI_ASSIST', 'Generated neutral summary & draft');
+        }
+
+        function applyAiToSolh() {
+            const draft = document.getElementById('ai-draft-text').textContent;
+            if (draft) {
+                document.getElementById('solh-details').value = draft;
+                updatePreviews();
+                switchTab('solh');
+            }
+        }
+
         function setLanguage(lang) {
             currentLang = I18N[lang] ? lang : 'ar';
             localStorage.setItem('app_lang', currentLang);
@@ -418,337 +1116,451 @@
             document.documentElement.lang = currentLang;
             document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
             document.body.dir = isRtl ? 'rtl' : 'ltr';
-            document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-bold text-amber-200 hover:bg-emerald-800';
+            });
+            const activeLangBtn = document.getElementById('lang-' + currentLang);
+            if (activeLangBtn) {
+                activeLangBtn.className = 'lang-btn px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-emerald-950';
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                el.placeholder = t(el.dataset.i18nPlaceholder);
+            });
+
             applyOrgBranding();
+            updatePreviews();
             updateKPIs();
             renderAuditLog();
+            if (supabaseClient) loadAllData();
         }
 
-        function switchAuthMode(mode) {
-            authMode = mode;
-            document.getElementById('auth-error').classList.add('hidden');
-            document.getElementById('auth-info').classList.add('hidden');
-            document.getElementById('signup-org-fields').classList.toggle('hidden', mode !== 'signup');
-            document.getElementById('auth-submit-btn').textContent = t(mode === 'signup' ? 'auth_signup' : 'auth_login');
-            document.getElementById('auth-tab-login').className = mode === 'login' ? 'flex-1 py-2 rounded-lg bg-emerald-700 text-white' : 'flex-1 py-2 rounded-lg text-gray-700';
-            document.getElementById('auth-tab-signup').className = mode === 'signup' ? 'flex-1 py-2 rounded-lg bg-emerald-700 text-white' : 'flex-1 py-2 rounded-lg text-gray-700';
+        function translateStatus(val) {
+            if (val === 'جارية') return t('status_active');
+            if (val === 'معلقة') return t('status_pending');
+            if (val === 'مفصولة / تم الصلح') return t('status_solved');
+            return val || '';
         }
 
-        function openConfig() {
-            document.getElementById('supabase-url').value = localStorage.getItem('sb_url') || DEFAULT_SB_URL;
-            document.getElementById('supabase-key').value = getConfiguredKey();
+        function translateAttendance(val) {
+            if (val === 'مشتركة مع الطرفين') return t('att_joint');
+            if (val === 'مع طرف واحد') return t('att_single');
+            return val || '';
+        }
+
+        function translateNotif(val) {
+            if (val === 'تم الاستدعاء والتبليغ') return t('notif_done');
+            if (val === 'في انتظار التأكيد') return t('notif_wait');
+            return val || '';
+        }
+
+        function translateReportType(val) {
+            if (val === 'محضر صلح نهائي') return t('solh_heading');
+            if (val === 'محضر عدم الصلح') return t('nosolh_heading');
+            return val || '';
+        }
+
+        window.onload = function() {
             document.getElementById('org-authority').value = localStorage.getItem('org_authority') || '';
             document.getElementById('org-center').value = localStorage.getItem('org_center') || '';
             document.getElementById('org-mediator').value = localStorage.getItem('org_mediator') || '';
-            document.getElementById('org-badge').value = localStorage.getItem('org_badge') || 'EU';
+            document.getElementById('org-badge').value = localStorage.getItem('org_badge') || '';
+
+            setLanguage(currentLang);
+            const url = localStorage.getItem('sb_url');
+            const key = localStorage.getItem('sb_key');
+            if (url && key) {
+                initSupabase(url, key);
+            } else {
+                document.getElementById('config-modal').classList.remove('hidden');
+            }
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('case-datetime').value = now.toISOString().slice(0, 16);
+            updatePreviews();
+            renderAuditLog();
+        };
+
+        function openConfig() {
+            document.getElementById('org-authority').value = localStorage.getItem('org_authority') || '';
+            document.getElementById('org-center').value = localStorage.getItem('org_center') || '';
+            document.getElementById('org-mediator').value = localStorage.getItem('org_mediator') || '';
+            document.getElementById('org-badge').value = localStorage.getItem('org_badge') || '';
             document.getElementById('config-modal').classList.remove('hidden');
         }
-        function closeConfig() { document.getElementById('config-modal').classList.add('hidden'); }
+
         function saveConfig() {
-            const url = document.getElementById('supabase-url').value.trim() || DEFAULT_SB_URL;
+            const url = document.getElementById('supabase-url').value.trim();
             const key = document.getElementById('supabase-key').value.trim();
-            localStorage.setItem('sb_url', url);
-            if (key) localStorage.setItem('sb_key', key);
             localStorage.setItem('org_authority', document.getElementById('org-authority').value.trim());
             localStorage.setItem('org_center', document.getElementById('org-center').value.trim());
             localStorage.setItem('org_mediator', document.getElementById('org-mediator').value.trim());
             localStorage.setItem('org_badge', document.getElementById('org-badge').value.trim().toUpperCase());
             applyOrgBranding();
-            closeConfig();
-            initClient();
-        }
+            recordAudit('SETTINGS_UPDATE', `Center: ${getOrgInfo().center}`);
 
-        function initClient() {
-            const url = localStorage.getItem('sb_url') || DEFAULT_SB_URL;
-            const key = getConfiguredKey();
-            if (!key) {
-                setSyncBadge('offline');
-                const infoEl = document.getElementById('auth-info');
-                infoEl.textContent = 'يلزم وضع مفتاح Publishable الكامل في DEFAULT_SB_KEY أو من الإعدادات لتفعيل التسجيل السحابي.';
-                infoEl.classList.remove('hidden');
+            if (!url || !key) {
+                alert(t('cfg_missing'));
                 return;
             }
-            supabaseClient = window.supabase.createClient(url, key);
-            supabaseClient.auth.onAuthStateChange((_event, session) => {
-                if (session && session.user) {
-                    currentUser = session.user;
-                    isDemoMode = false;
-                    ensureUserOrg().then(() => {
-                        document.getElementById('auth-modal').classList.add('hidden');
-                        setSyncBadge('cloud');
-                        loadAllData();
-                    });
-                }
-            });
-            checkSession();
+            localStorage.setItem('sb_url', url);
+            localStorage.setItem('sb_key', key);
+            initSupabase(url, key);
         }
 
-        async function checkSession() {
-            if (!supabaseClient) return;
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session && session.user) {
-                currentUser = session.user;
-                await ensureUserOrg();
-                isDemoMode = false;
-                document.getElementById('auth-modal').classList.add('hidden');
-                setSyncBadge('cloud');
+        function initSupabase(url, key) {
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                document.getElementById('config-modal').classList.add('hidden');
                 loadAllData();
-            } else if (!isDemoMode) {
-                setSyncBadge('offline');
-                document.getElementById('auth-modal').classList.remove('hidden');
-            }
-        }
-
-        async function ensureUserOrg() {
-            const { data: profile } = await supabaseClient.from('profiles').select('organization_id, full_name').eq('id', currentUser.id).maybeSingle();
-            if (profile && profile.organization_id) {
-                currentOrgId = profile.organization_id;
-                const { data: org } = await supabaseClient.from('organizations').select('name').eq('id', currentOrgId).maybeSingle();
-                if (org && org.name) localStorage.setItem('org_center', org.name);
-                if (profile.full_name) localStorage.setItem('org_mediator', profile.full_name);
-                applyOrgBranding();
-                return;
-            }
-            const orgName = localStorage.getItem('pending_org_name') || (currentUser.email.split('@')[0] + ' Mediation');
-            const country = localStorage.getItem('pending_country') || 'EU';
-            const fullName = localStorage.getItem('pending_full_name') || currentUser.email;
-            const { data: org, error: orgErr } = await supabaseClient.from('organizations').insert([{ name: orgName, country_code: country }]).select().single();
-            if (org && !orgErr) {
-                currentOrgId = org.id;
-                await supabaseClient.from('profiles').upsert([{ id: currentUser.id, organization_id: org.id, full_name: fullName, role: 'owner' }]);
-                localStorage.setItem('org_center', org.name);
-                localStorage.setItem('org_mediator', fullName);
-                localStorage.removeItem('pending_org_name');
-                localStorage.removeItem('pending_country');
-                localStorage.removeItem('pending_full_name');
-                applyOrgBranding();
-            }
-        }
-
-        async function handleAuthSubmit(e) {
-            e.preventDefault();
-            const errEl = document.getElementById('auth-error');
-            const infoEl = document.getElementById('auth-info');
-            errEl.classList.add('hidden');
-            infoEl.classList.add('hidden');
-            if (!supabaseClient) { openConfig(); return; }
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            if (authMode === 'signup') {
-                localStorage.setItem('pending_org_name', document.getElementById('auth-org-name').value.trim() || (email.split('@')[0] + ' Center'));
-                localStorage.setItem('pending_country', (document.getElementById('auth-country').value.trim() || 'EU').toUpperCase());
-                localStorage.setItem('pending_full_name', document.getElementById('auth-full-name').value.trim() || email);
-                const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
-                if (data.session) {
-                    await checkSession();
-                } else {
-                    infoEl.textContent = 'تم إنشاء الحساب! راجع بريدك الإلكتروني لتأكيد التسجيل ثم سجّل الدخول.';
-                    infoEl.classList.remove('hidden');
-                    switchAuthMode('login');
+                if (!window._syncInterval) {
+                    window._syncInterval = setInterval(loadAllData, 3000);
                 }
-            } else {
-                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
-                await checkSession();
+            } catch (e) {
+                alert(t('cfg_error'));
             }
-        }
-
-        function enterDemoMode() {
-            isDemoMode = true;
-            currentUser = null;
-            currentOrgId = 'demo-org';
-            document.getElementById('auth-modal').classList.add('hidden');
-            setSyncBadge('demo');
-            cachedCases = [
-                { id: 1, num: 'EU-2026/01', parties: 'Nordic Logistics vs. Iberia Trade', status: 'جارية', notes: 'Commercial dispute', created_at_time: '2026-12-01T10:00' },
-                { id: 2, num: 'EU-2026/02', parties: 'Atelier Paris vs. Studio Berlin', status: 'مفصولة / تم الصلح', notes: 'Settled', created_at_time: '2026-11-15T09:00', solved_at: '2026-12-10T14:00' }
-            ];
-            cachedSessions = [
-                { id: 1, casenum: 'EU-2026/01', datetime: '2026-12-28T11:00', place: 'Online EU Room', attendance_type: 'مشتركة مع الطرفين', parties_names: 'Both Parties', notification_status: 'تم الاستدعاء والتبليغ' }
-            ];
-            cachedReports = [
-                { id: 1, type: 'محضر صلح نهائي', casenum: 'EU-2026/02', party1: 'Atelier Paris', party2: 'Studio Berlin', details: 'Amicable payment schedule', saved_at: '2026-12-10' }
-            ];
-            cachedAudit = [
-                { created_at: new Date().toISOString(), action: 'DEMO_INIT', details: 'Evaluator sandbox loaded', hash: 'demo_hash_eu_2026' }
-            ];
-            renderAllCached();
-        }
-
-        async function signOutApp() {
-            if (supabaseClient && currentUser) await supabaseClient.auth.signOut();
-            currentUser = null;
-            currentOrgId = null;
-            isDemoMode = false;
-            setSyncBadge('offline');
-            document.getElementById('auth-modal').classList.remove('hidden');
-        }
-
-        async function sha256Hex(text) {
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-        }
-
-        async function recordAudit(action, details) {
-            const prevHash = cachedAudit.length ? cachedAudit[0].hash : 'GENESIS';
-            const created_at = new Date().toISOString();
-            const hash = await sha256Hex(`${prevHash}|${created_at}|${action}|${details}`);
-            const entry = { created_at, action, details, prev_hash: prevHash, hash };
-            cachedAudit.unshift(entry);
-            renderAuditLog();
-            if (!isDemoMode && supabaseClient && currentOrgId) {
-                await supabaseClient.from('audit_logs').insert([{ organization_id: currentOrgId, actor_id: currentUser?.id, action, details, prev_hash: prevHash, hash }]);
-            }
-        }
-
-        function renderAuditLog() {
-            const tbody = document.getElementById('audit-list');
-            tbody.innerHTML = cachedAudit.map(e => `<tr class="border-b"><td class="p-2.5">${escapeHtml(new Date(e.created_at).toLocaleString(t('locale')))}</td><td class="p-2.5 font-bold text-emerald-900">${escapeHtml(e.action)}</td><td class="p-2.5">${escapeHtml(e.details)}</td><td class="p-2.5 font-mono text-[10px]">${escapeHtml(String(e.hash).slice(0,20))}...</td></tr>`).join('');
-        }
-
-        function exportAuditJSON() {
-            const blob = new Blob([JSON.stringify(cachedAudit, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'audit_trail_eu.json';
-            a.click();
         }
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(el => { el.classList.remove('bg-emerald-700','text-white'); el.classList.add('bg-gray-100','text-gray-700'); });
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-emerald-700', 'text-white');
+                el.classList.add('bg-gray-100', 'text-gray-700');
+            });
             document.getElementById('tab-' + tabId).classList.remove('hidden');
-            const btn = document.getElementById('btn-' + tabId);
-            btn.classList.remove('bg-gray-100','text-gray-700'); btn.classList.add('bg-emerald-700','text-white');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('bg-gray-100', 'text-gray-700');
+            activeBtn.classList.add('bg-emerald-700', 'text-white');
+            if (tabId === 'kpis') updateKPIs();
+            if (tabId === 'audit') renderAuditLog();
         }
 
-        async function loadAllData() {
-            if (isDemoMode || !supabaseClient || !currentOrgId) return;
-            const [cRes, sRes, rRes, aRes] = await Promise.all([
-                supabaseClient.from('cases').select('*').eq('organization_id', currentOrgId).order('id', { ascending: false }),
-                supabaseClient.from('sessions').select('*').eq('organization_id', currentOrgId).order('id', { ascending: false }),
-                supabaseClient.from('reports').select('*').eq('organization_id', currentOrgId).order('id', { ascending: false }),
-                supabaseClient.from('audit_logs').select('*').eq('organization_id', currentOrgId).order('id', { ascending: false }).limit(200)
-            ]);
-            if (cRes.data) cachedCases = cRes.data;
-            if (sRes.data) cachedSessions = sRes.data;
-            if (rRes.data) cachedReports = rRes.data;
-            if (aRes.data) cachedAudit = aRes.data;
-            renderAllCached();
+        function loadAllData() {
+            if (!supabaseClient) return;
+            loadCases();
+            loadSessions();
+            loadReports();
         }
 
-        function renderAllCached() {
-            updateKPIs();
-            renderAuditLog();
+        async function loadCases() {
+            const { data, error } = await supabaseClient.from('cases').select('*').order('id', { ascending: false });
             const tbody = document.getElementById('cases-list');
             const solvedTbody = document.getElementById('solved-list');
-            tbody.innerHTML = ''; solvedTbody.innerHTML = '';
-            cachedCases.forEach(c => {
+            if (error || !data) return;
+
+            cachedCases = data;
+            updateKPIs();
+            tbody.innerHTML = '';
+            solvedTbody.innerHTML = '';
+            data.forEach(c => {
+                const formattedDate = c.created_at_time ? c.created_at_time.replace('T', ' - ') : '-';
                 if (c.status === 'مفصولة / تم الصلح') {
-                    solvedTbody.innerHTML += `<tr class="border-b"><td class="p-3 font-semibold">${escapeHtml(c.num)}</td><td class="p-3">${escapeHtml(c.parties)}</td><td class="p-3">${escapeHtml(c.solved_at || '-')}</td><td class="p-3 text-center"><button onclick="deleteRecord('cases',${c.id})" class="text-red-600"><i class="fas fa-trash"></i></button></td></tr>`;
+                    solvedTbody.innerHTML += `
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3 font-semibold text-emerald-900">${escapeHtml(c.num)}</td>
+                            <td class="p-3">${escapeHtml(c.parties)}</td>
+                            <td class="p-3 text-emerald-800 font-medium">${escapeHtml(c.solved_at || '-')}</td>
+                            <td class="p-3 text-center">
+                                <button onclick="deleteCloudRecord('cases', ${c.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
                 } else {
-                    tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-semibold">${escapeHtml(c.num)}</td><td class="p-3">${escapeHtml(c.parties)}</td><td class="p-3 text-xs">${escapeHtml((c.created_at_time||'').replace('T',' '))}</td><td class="p-3"><span class="px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-800">${escapeHtml(c.status)}</span></td><td class="p-3">${escapeHtml(c.notes||'-')}</td><td class="p-3 text-center space-x-2"><button onclick="moveToSolved(${c.id})" class="bg-green-600 text-white text-xs px-2.5 py-1 rounded">${escapeHtml(t('mark_solved'))}</button><button onclick="deleteRecord('cases',${c.id})" class="text-red-600"><i class="fas fa-trash"></i></button></td></tr>`;
+                    const badgeClass = c.status === 'جارية' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800';
+                    tbody.innerHTML += `
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3 font-semibold text-emerald-900">${escapeHtml(c.num)}</td>
+                            <td class="p-3">${escapeHtml(c.parties)}</td>
+                            <td class="p-3 text-xs text-gray-600 font-medium">${escapeHtml(formattedDate)}</td>
+                            <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${escapeHtml(translateStatus(c.status))}</span></td>
+                            <td class="p-3 text-gray-600">${escapeHtml(c.notes || '-')}</td>
+                            <td class="p-3 text-center space-x-2">
+                                <button onclick="moveToSolved(${c.id})" class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded-lg shadow transition"><i class="fas fa-check"></i> ${escapeHtml(t('mark_solved'))}</button>
+                                <button onclick="editCase(${c.id}, ${JSON.stringify(c.num || '')}, ${JSON.stringify(c.parties || '')}, ${JSON.stringify(c.status || '')}, ${JSON.stringify(c.notes || '')}, ${JSON.stringify(c.created_at_time || '')})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteCloudRecord('cases', ${c.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
                 }
             });
-            const sBody = document.getElementById('sessions-list');
-            sBody.innerHTML = cachedSessions.map(s => `<tr class="border-b"><td class="p-3 font-semibold">${escapeHtml(s.casenum)}</td><td class="p-3">${escapeHtml((s.datetime||'').replace('T',' '))}</td><td class="p-3">${escapeHtml(s.place)}</td><td class="p-3 text-xs">${escapeHtml(s.parties_names)}</td><td class="p-3 text-xs">${escapeHtml(s.notification_status)}</td><td class="p-3 text-center"><button onclick="deleteRecord('sessions',${s.id})" class="text-red-600"><i class="fas fa-trash"></i></button></td></tr>`).join('');
-            const rBody = document.getElementById('reports-list');
-            rBody.innerHTML = cachedReports.map(r => `<tr class="border-b"><td class="p-3 font-semibold">${escapeHtml(r.casenum)}</td><td class="p-3">${escapeHtml(r.type)}</td><td class="p-3">${escapeHtml(r.party1)} ${escapeHtml(t('versus'))} ${escapeHtml(r.party2)}</td><td class="p-3 text-xs">${escapeHtml(r.saved_at||'')}</td><td class="p-3 text-center space-x-2"><button onclick='downloadReportPDF(${JSON.stringify(r.type)},${JSON.stringify(r.casenum)},${JSON.stringify(r.party1)},${JSON.stringify(r.party2)},${JSON.stringify(r.details)},${JSON.stringify(r.saved_at)})' class="bg-blue-600 text-white text-xs px-2.5 py-1 rounded">PDF</button><button onclick="deleteRecord('reports',${r.id})" class="text-red-600"><i class="fas fa-trash"></i></button></td></tr>`).join('');
-        }
-
-        function updateKPIs() {
-            const total = cachedCases.length;
-            const solved = cachedCases.filter(c => c.status === 'مفصولة / تم الصلح');
-            const rate = total ? Math.round((solved.length / total) * 100) : 0;
-            const notif = cachedSessions.filter(s => s.notification_status === 'تم الاستدعاء والتبليغ').length;
-            const notifPct = cachedSessions.length ? Math.round((notif / cachedSessions.length) * 100) : 0;
-            document.getElementById('kpi-total').textContent = total;
-            document.getElementById('kpi-rate').textContent = rate + '%';
-            document.getElementById('kpi-duration').textContent = solved.length ? '14 ' + t('kpi_days_unit') : '-';
-            document.getElementById('kpi-sessions').textContent = cachedSessions.length;
-            document.getElementById('kpi-notif-pct').textContent = notifPct + '%';
-            document.getElementById('kpi-notif-bar').style.width = notifPct + '%';
-            document.getElementById('kpi-ratio-text').textContent = `${solved.length} / ${total - solved.length}`;
-            document.getElementById('kpi-solved-bar').style.width = rate + '%';
         }
 
         async function saveCase(e) {
             e.preventDefault();
-            const row = { organization_id: currentOrgId, num: document.getElementById('case-num').value.trim(), parties: document.getElementById('case-parties').value.trim(), status: document.getElementById('case-status').value, notes: document.getElementById('case-notes').value.trim(), created_at_time: document.getElementById('case-datetime').value };
-            if (isDemoMode) { cachedCases.unshift({ id: Date.now(), ...row }); renderAllCached(); }
-            else { await supabaseClient.from('cases').insert([row]); await loadAllData(); }
-            await recordAudit('CASE_CREATE', row.num);
-            e.target.reset();
+            const id = document.getElementById('case-id').value;
+            const num = document.getElementById('case-num').value.trim();
+            const parties = document.getElementById('case-parties').value.trim();
+            const status = document.getElementById('case-status').value;
+            const notes = document.getElementById('case-notes').value.trim();
+            const created_at_time = document.getElementById('case-datetime').value;
+            if (id) {
+                await supabaseClient.from('cases').update({ num, parties, status, notes, created_at_time }).eq('id', id);
+                recordAudit('CASE_UPDATE', `Case ${num}`);
+            } else {
+                await supabaseClient.from('cases').insert([{ num, parties, status, notes, created_at_time }]);
+                recordAudit('CASE_CREATE', `Case ${num} - ${parties}`);
+            }
+            resetCaseForm();
+            loadCases();
+        }
+
+        function editCase(id, num, parties, status, notes, created_at_time) {
+            document.getElementById('case-id').value = id;
+            document.getElementById('case-num').value = num;
+            document.getElementById('case-parties').value = parties;
+            document.getElementById('case-status').value = status;
+            document.getElementById('case-notes').value = notes;
+            if (created_at_time) document.getElementById('case-datetime').value = created_at_time;
+            document.getElementById('case-submit-btn').querySelector('span').textContent = t('update_case_btn');
+            document.getElementById('case-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetCaseForm() {
+            document.getElementById('case-form').reset();
+            document.getElementById('case-id').value = '';
+            document.getElementById('case-submit-btn').querySelector('span').textContent = t('save_case_btn');
+            document.getElementById('case-cancel-btn').classList.add('hidden');
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('case-datetime').value = now.toISOString().slice(0, 16);
         }
 
         async function moveToSolved(id) {
             const solved_at = new Date().toLocaleString(t('locale'));
-            if (isDemoMode) { const c = cachedCases.find(x => x.id === id); if (c) { c.status = 'مفصولة / تم الصلح'; c.solved_at = solved_at; } renderAllCached(); }
-            else { await supabaseClient.from('cases').update({ status: 'مفصولة / تم الصلح', solved_at }).eq('id', id); await loadAllData(); }
-            await recordAudit('CASE_SOLVED', `Case #${id}`);
+            await supabaseClient.from('cases').update({ status: 'مفصولة / تم الصلح', solved_at }).eq('id', id);
+            recordAudit('CASE_SOLVED', `Case ID ${id}`);
+            loadCases();
+        }
+
+        async function loadSessions() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.from('sessions').select('*').order('id', { ascending: false });
+            const tbody = document.getElementById('sessions-list');
+            if (error || !data) return;
+
+            cachedSessions = data;
+            updateKPIs();
+            tbody.innerHTML = '';
+            data.forEach(s => {
+                const badgeClass = s.notification_status === 'تم الاستدعاء والتبليغ' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-semibold text-emerald-900">${escapeHtml(s.casenum)}</td>
+                        <td class="p-3">${escapeHtml(s.datetime ? s.datetime.replace('T', ' - ') : '')}</td>
+                        <td class="p-3">${escapeHtml(s.place)}</td>
+                        <td class="p-3 text-xs font-medium text-gray-700">(${escapeHtml(translateAttendance(s.attendance_type))}): ${escapeHtml(s.parties_names)}</td>
+                        <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${escapeHtml(translateNotif(s.notification_status))}</span></td>
+                        <td class="p-3 text-center space-x-2">
+                            <button onclick="editSession(${s.id}, ${JSON.stringify(s.casenum || '')}, ${JSON.stringify(s.datetime || '')}, ${JSON.stringify(s.place || '')}, ${JSON.stringify(s.attendance_type || '')}, ${JSON.stringify(s.parties_names || '')}, ${JSON.stringify(s.notification_status || '')})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteCloudRecord('sessions', ${s.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
         }
 
         async function saveSession(e) {
             e.preventDefault();
-            const row = { organization_id: currentOrgId, casenum: document.getElementById('session-case').value.trim(), datetime: document.getElementById('session-datetime').value, place: document.getElementById('session-place').value.trim(), attendance_type: document.getElementById('session-attendance-type').value, parties_names: document.getElementById('session-parties-names').value.trim(), notification_status: document.getElementById('session-notification-status').value };
-            if (isDemoMode) { cachedSessions.unshift({ id: Date.now(), ...row }); renderAllCached(); }
-            else { await supabaseClient.from('sessions').insert([row]); await loadAllData(); }
-            await recordAudit('SESSION_CREATE', row.casenum);
-            e.target.reset();
+            const id = document.getElementById('session-id').value;
+            const casenum = document.getElementById('session-case').value.trim();
+            const datetime = document.getElementById('session-datetime').value;
+            const place = document.getElementById('session-place').value.trim();
+            const attendance_type = document.getElementById('session-attendance-type').value;
+            const parties_names = document.getElementById('session-parties-names').value.trim();
+            const notification_status = document.getElementById('session-notification-status').value;
+            if (id) {
+                await supabaseClient.from('sessions').update({ casenum, datetime, place, attendance_type, parties_names, notification_status }).eq('id', id);
+                recordAudit('SESSION_UPDATE', `Case ${casenum} (${notification_status})`);
+            } else {
+                await supabaseClient.from('sessions').insert([{ casenum, datetime, place, attendance_type, parties_names, notification_status }]);
+                recordAudit('SESSION_CREATE', `Case ${casenum} (${notification_status})`);
+            }
+            resetSessionForm();
+            loadSessions();
+        }
+
+        function editSession(id, casenum, datetime, place, attendance_type, parties_names, notification_status) {
+            document.getElementById('session-id').value = id;
+            document.getElementById('session-case').value = casenum;
+            document.getElementById('session-datetime').value = datetime;
+            document.getElementById('session-place').value = place;
+            document.getElementById('session-attendance-type').value = attendance_type;
+            document.getElementById('session-parties-names').value = parties_names;
+            document.getElementById('session-notification-status').value = notification_status;
+            document.getElementById('session-submit-btn').innerHTML = `<i class="fas fa-save"></i> ${escapeHtml(t('update_session_btn'))}`;
+            document.getElementById('session-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetSessionForm() {
+            document.getElementById('session-form').reset();
+            document.getElementById('session-id').value = '';
+            document.getElementById('session-submit-btn').innerHTML = `<i class="fas fa-plus"></i> ${escapeHtml(t('add_session_btn'))}`;
+            document.getElementById('session-cancel-btn').classList.add('hidden');
+        }
+
+        function updatePreviews() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString(t('locale'));
+            const timeStr = now.toLocaleTimeString(t('locale'), { hour: '2-digit', minute: '2-digit' });
+
+            document.getElementById('s-date').textContent = dateStr;
+            document.getElementById('s-time').textContent = timeStr;
+            document.getElementById('s-casenum').textContent = document.getElementById('solh-case-num').value || '---';
+            document.getElementById('s-p1').textContent = document.getElementById('solh-party1').value || '---';
+            document.getElementById('s-p2').textContent = document.getElementById('solh-party2').value || '---';
+            document.getElementById('s-details').textContent = document.getElementById('solh-details').value || '---';
+
+            document.getElementById('ns-date').textContent = dateStr;
+            document.getElementById('ns-time').textContent = timeStr;
+            document.getElementById('ns-casenum').textContent = document.getElementById('nosolh-case-num').value || '---';
+            document.getElementById('ns-p1').textContent = document.getElementById('nosolh-party1').value || '---';
+            document.getElementById('ns-p2').textContent = document.getElementById('nosolh-party2').value || '---';
+            document.getElementById('ns-details').textContent = document.getElementById('nosolh-details').value || '---';
         }
 
         async function saveAndPrintReport(type) {
-            const isSolh = type === 'محضر صلح نهائي';
-            const row = { organization_id: currentOrgId, type, casenum: document.getElementById(isSolh?'solh-case-num':'nosolh-case-num').value.trim(), party1: document.getElementById(isSolh?'solh-party1':'nosolh-party1').value.trim(), party2: document.getElementById(isSolh?'solh-party2':'nosolh-party2').value.trim(), details: document.getElementById(isSolh?'solh-details':'nosolh-details').value.trim(), saved_at: new Date().toLocaleString(t('locale')) };
-            if (isDemoMode) { cachedReports.unshift({ id: Date.now(), ...row }); renderAllCached(); }
-            else { await supabaseClient.from('reports').insert([row]); await loadAllData(); }
-            await recordAudit('REPORT_SAVED', `${type} - ${row.casenum}`);
+            let casenum, party1, party2, details;
+            if (type === 'محضر صلح نهائي') {
+                casenum = document.getElementById('solh-case-num').value.trim();
+                party1 = document.getElementById('solh-party1').value.trim();
+                party2 = document.getElementById('solh-party2').value.trim();
+                details = document.getElementById('solh-details').value.trim();
+            } else {
+                casenum = document.getElementById('nosolh-case-num').value.trim();
+                party1 = document.getElementById('nosolh-party1').value.trim();
+                party2 = document.getElementById('nosolh-party2').value.trim();
+                details = document.getElementById('nosolh-details').value.trim();
+            }
+            const saved_at = new Date().toLocaleString(t('locale'));
+            if (supabaseClient) {
+                await supabaseClient.from('reports').insert([{ type, casenum, party1, party2, details, saved_at }]);
+                recordAudit('REPORT_SAVED', `${type} - Case ${casenum}`);
+                loadReports();
+            }
+            updatePreviews();
             window.print();
         }
 
-        async function deleteRecord(table, id) {
-            if (!confirm(t('confirm_delete'))) return;
-            if (isDemoMode) {
-                if (table === 'cases') cachedCases = cachedCases.filter(x => x.id !== id);
-                if (table === 'sessions') cachedSessions = cachedSessions.filter(x => x.id !== id);
-                if (table === 'reports') cachedReports = cachedReports.filter(x => x.id !== id);
-                renderAllCached();
-            } else {
-                await supabaseClient.from(table).delete().eq('id', id);
-                await loadAllData();
-            }
-            await recordAudit('RECORD_DELETE', `${table}#${id}`);
-        }
+        async function loadReports() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.from('reports').select('*').order('id', { ascending: false });
+            const tbody = document.getElementById('reports-list');
+            if (error || !data) return;
 
-        function runAiAssist() {
-            const p1 = document.getElementById('ai-p1').value.trim();
-            const p2 = document.getElementById('ai-p2').value.trim();
-            document.getElementById('ai-summary-text').textContent = `P1: ${p1 || '-'} | P2: ${p2 || '-'}`;
-            document.getElementById('ai-conflicts-text').textContent = 'Verify payment timelines and liability caps.';
-            document.getElementById('ai-draft-text').textContent = `Neutral settlement draft balancing ${p1.slice(0,40)} and ${p2.slice(0,40)}.`;
-            document.getElementById('ai-output').classList.remove('hidden');
-            recordAudit('AI_ASSIST', 'Draft generated');
+            tbody.innerHTML = '';
+            data.forEach(r => {
+                const isSolh = r.type === 'محضر صلح نهائي';
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-semibold text-emerald-900">${escapeHtml(r.casenum)}</td>
+                        <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isSolh ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${escapeHtml(translateReportType(r.type))}</span></td>
+                        <td class="p-3">${escapeHtml(r.party1 || '')} ${escapeHtml(t('versus'))} ${escapeHtml(r.party2 || '')}</td>
+                        <td class="p-3 text-xs text-gray-500">${escapeHtml(r.saved_at || '-')}</td>
+                        <td class="p-3 text-center space-x-2">
+                            <button onclick='downloadReportPDF(${JSON.stringify(r.type)}, ${JSON.stringify(r.casenum)}, ${JSON.stringify(r.party1)}, ${JSON.stringify(r.party2)}, ${JSON.stringify(r.details)}, ${JSON.stringify(r.saved_at)})' class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg shadow transition"><i class="fas fa-file-pdf"></i> ${escapeHtml(t('download_pdf'))}</button>
+                            <button onclick="deleteCloudRecord('reports', ${r.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
         }
-        function applyAiToSolh() { document.getElementById('solh-details').value = document.getElementById('ai-draft-text').textContent; switchTab('solh'); }
 
         async function downloadReportPDF(type, casenum, party1, party2, details, saved_at) {
             const org = getOrgInfo();
-            const docHash = await sha256Hex(`${org.center}|${type}|${casenum}|${saved_at}`);
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=85x85&data=${encodeURIComponent(docHash.slice(0,24))}`;
-            const el = document.createElement('div');
-            el.style.padding = '28px'; el.style.background = '#fff'; el.style.width = '210mm';
-            el.innerHTML = `<h2 style="text-align:center;color:#064e3b;">${escapeHtml(org.center)} - ${escapeHtml(type)}</h2><p>Case: <b>${escapeHtml(casenum)}</b> | ${escapeHtml(party1)} vs ${escapeHtml(party2)}</p><p>${escapeHtml(details||'')}</p><div style="margin-top:24px;border-top:1px dashed #888;padding-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:10px;"><span>SHA-256: ${docHash}</span><img src="${qrUrl}" crossorigin="anonymous" style="width:70px;height:70px;"></div>`;
-            document.body.appendChild(el);
-            html2pdf().from(el).set({ filename: `${casenum||'report'}.pdf`, html2canvas: { scale: 2, useCORS: true } }).save().then(() => document.body.removeChild(el));
+            const isSolh = type === 'محضر صلح نهائي';
+            const titleColor = isSolh ? '#064e3b' : '#7f1d1d';
+            const boxBg = isSolh ? '#f0fdf4' : '#fef2f2';
+            const boxBorder = isSolh ? '#bbf7d0' : '#fecaca';
+            const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            const headingText = translateReportType(type);
+            const docHash = await sha256Hex(`${org.center}|${type}|${casenum}|${party1}|${party2}|${details}|${saved_at}`);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent('VERIFY:' + docHash.slice(0, 24))}`;
+
+            const bodyContent = isSolh
+                ? `${escapeHtml(t('solh_body_1'))}<br><br><b>${escapeHtml(t('solh_terms_lbl'))}</b> ${escapeHtml(details || '---')}<br><br>${escapeHtml(t('solh_body_2'))}`
+                : `${escapeHtml(t('nosolh_body_1'))}<br><br><b>${escapeHtml(t('nosolh_reasons_lbl'))}</b> ${escapeHtml(details || '---')}<br><br>${escapeHtml(t('nosolh_body_2'))}`;
+
+            const element = document.createElement('div');
+            element.dir = dir;
+            element.style.padding = '30px';
+            element.style.fontFamily = 'Cairo, sans-serif';
+            element.style.background = '#ffffff';
+            element.style.color = '#1f2937';
+            element.style.width = '210mm';
+            element.style.boxSizing = 'border-box';
+            element.innerHTML = `
+                <div style="text-align: center; border-bottom: 2px solid ${titleColor}; padding-bottom: 15px; margin-bottom: 25px;">
+                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 0;">${escapeHtml(org.authority)}</p>
+                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 5px 0;">${escapeHtml(org.center)}</p>
+                    <h2 style="font-size: 20px; font-weight: 800; color: ${titleColor}; margin-top: 10px;">${escapeHtml(headingText)}</h2>
+                </div>
+                <div style="font-size: 14px; line-height: 2;">
+                    <p>${escapeHtml(t('th_saved_at'))}: <b>${escapeHtml(saved_at || '-')}</b> — ${escapeHtml(org.center)}</p>
+                    <p>${escapeHtml(t('doc_mediator'))} <b>${escapeHtml(org.mediator)}</b>.</p>
+                    <p>${escapeHtml(t('th_parties'))}:</p>
+                    <ul style="margin: 5px 0 15px 0; padding-${dir === 'rtl' ? 'right' : 'left'}: 20px;">
+                        <li>${escapeHtml(t('party1_lbl'))}: <b>${escapeHtml(party1 || '---')}</b></li>
+                        <li>${escapeHtml(t('party2_lbl'))}: <b>${escapeHtml(party2 || '---')}</b></li>
+                    </ul>
+                    <p>${escapeHtml(t('case_num_lbl'))}: <b>${escapeHtml(casenum || '---')}</b></p>
+                    <div style="background: ${boxBg}; padding: 18px; border-radius: 8px; border: 1px solid ${boxBorder}; margin-top: 20px;">
+                        ${bodyContent}
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 50px; font-size: 13px; font-weight: bold;">
+                    <div style="text-align: center;">${escapeHtml(t('sig_p1'))}<br><br><br></div>
+                    <div style="text-align: center;">${escapeHtml(t('sig_p2'))}<br><br><br></div>
+                    <div style="text-align: center;">${escapeHtml(t('sig_med'))}<br>${escapeHtml(org.mediator)}<br><br></div>
+                </div>
+                <div style="margin-top: 30px; padding-top: 12px; border-top: 1px dashed #9ca3af; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #4b5563;">
+                    <div>
+                        <b>Audit Hash (SHA-256):</b><br>
+                        <span style="font-family: monospace;">${docHash}</span>
+                    </div>
+                    <img src="${qrUrl}" crossorigin="anonymous" style="width: 72px; height: 72px;" alt="QR">
+                </div>
+            `;
+            document.body.appendChild(element);
+            const opt = {
+                margin: 10,
+                filename: `${(type || 'report').replace(/\s+/g, '_')}_${(casenum || 'file').replace(/\//g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().from(element).set(opt).save().then(() => {
+                document.body.removeChild(element);
+                recordAudit('PDF_EXPORT', `Case ${casenum} (${docHash.slice(0, 12)})`);
+            });
         }
 
-        window.onload = function() {
-            setLanguage(currentLang);
-            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('case-datetime').value = now.toISOString().slice(0,16);
-            initClient();
-        };
+        ['solh-case-num', 'solh-party1', 'solh-party2', 'solh-details'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreviews);
+        });
+        ['nosolh-case-num', 'nosolh-party1', 'nosolh-party2', 'nosolh-details'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreviews);
+        });
+
+        async function deleteCloudRecord(table, id) {
+            if (confirm(t('confirm_delete'))) {
+                await supabaseClient.from(table).delete().eq('id', id);
+                recordAudit('RECORD_DELETE', `${table} #${id}`);
+                loadAllData();
+            }
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = "self.addEventListener('fetch', function(e) {});";
+                const blob = new Blob([swCode], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob));
+            });
+        }
     </script>
 </body>
 </html>
