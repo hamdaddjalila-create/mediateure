@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <link rel="manifest" href='data:application/manifest+json,{"name": "محفظة الوسيط القضائي", "short_name": "محفظة الوسيط", "start_url": "./index.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1b4d3e", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png"}]}'>
+    <link rel="manifest" href='data:application/manifest+json,{"name": "Mediator Portfolio", "short_name": "Mediator", "start_url": "./index.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#064e3b", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png"}]}'>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="page_title">محفظة الوسيط القضائي - مجلس قضاء الشلف</title>
+    <title data-i18n="page_title">محفظة الوسيط القضائي - منصة الوساطة الرقمية</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Supabase JS -->
@@ -23,11 +23,11 @@
     </style>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800">
-    <!-- نافذة إعداد المفاتيح السحابية -->
+    <!-- نافذة إعداد المفاتيح السحابية وتخصيص الهوية -->
     <div id="config-modal" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 hidden">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-bold text-emerald-900 flex items-center gap-2">
-                <i class="fas fa-database text-emerald-600"></i> <span data-i18n="cfg_title">إعداد الربط السحابي</span>
+                <i class="fas fa-database text-emerald-600"></i> <span data-i18n="cfg_title">إعداد الربط السحابي والهوية</span>
             </h2>
             <p class="text-sm text-gray-600" data-i18n="cfg_desc">أدخل بيانات مشروعك في Supabase لضمان المزامنة بين الحاسوب والهاتف:</p>
             <div>
@@ -38,6 +38,26 @@
                 <label class="block text-xs font-semibold mb-1">Publishable Key (Anon)</label>
                 <input type="password" id="supabase-key" data-i18n-placeholder="cfg_key_ph" placeholder="الصق المفتاح هنا..." class="w-full border rounded-lg p-2.5 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
+            <hr class="border-gray-200">
+            <p class="text-xs font-bold text-emerald-800" data-i18n="cfg_org_section">تخصيص بيانات المركز والوسيط (اختياري):</p>
+            <div>
+                <label class="block text-xs font-semibold mb-1" data-i18n="cfg_authority_lbl">الجهة / الإطار القانوني</label>
+                <input type="text" id="org-authority" data-i18n-placeholder="default_authority" placeholder="منصة الوساطة الرقمية المعتمدة" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1" data-i18n="cfg_center_lbl">اسم المركز / الهيئة</label>
+                <input type="text" id="org-center" data-i18n-placeholder="default_center" placeholder="المركز الدولي للوساطة والتوفيق" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                    <label class="block text-xs font-semibold mb-1" data-i18n="cfg_mediator_lbl">اسم الوسيط</label>
+                    <input type="text" id="org-mediator" data-i18n-placeholder="default_mediator" placeholder="الوسيط المعتمد" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1" data-i18n="cfg_badge_lbl">الشارة</label>
+                    <input type="text" id="org-badge" maxlength="4" placeholder="MED" class="w-full border rounded-lg p-2 text-sm bg-gray-50 focus:ring-2 focus:ring-emerald-500 outline-none text-center uppercase">
+                </div>
+            </div>
             <button onclick="saveConfig()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg transition" data-i18n="cfg_save">
                 حفظ وبدء المزامنة الفورية
             </button>
@@ -46,27 +66,23 @@
 
     <!-- التطبيق الرئيسي -->
     <div id="app" class="min-h-screen flex flex-col">
-        <!-- شريط علوي يحاكي ألوان علم الجزائر وميزان العدالة -->
+        <!-- شريط علوي دولي احترافي (LegalTech) -->
         <div class="bg-emerald-950 text-white shadow-xl border-b-4 border-amber-500">
-            <div class="h-2 w-full flex">
-                <div class="w-1/3 bg-emerald-600"></div>
-                <div class="w-1/3 bg-white"></div>
-                <div class="w-1/3 bg-red-600"></div>
-            </div>
+            <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-amber-400 to-emerald-600"></div>
             <div class="max-w-6xl mx-auto py-5 px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start">
                 <div class="flex items-center gap-4 flex-col md:flex-row">
                     <div class="relative">
                         <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl flex items-center justify-center text-emerald-950 text-3xl font-extrabold shadow-lg border-2 border-amber-300">
                             <i class="fas fa-balance-scale"></i>
                         </div>
-                        <span class="absolute -bottom-1 -end-1 bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shadow" title="DZ">DZ</span>
+                        <span id="ui-badge" class="absolute -bottom-1 -end-1 bg-amber-500 text-emerald-950 text-[10px] px-1.5 py-0.5 rounded-full font-extrabold shadow">MED</span>
                     </div>
                     <div>
                         <p class="text-xs text-amber-300 font-bold tracking-widest flex items-center justify-center md:justify-start gap-1.5">
-                            <span class="inline-block w-2 h-2 rounded-full bg-red-500"></span>
-                            <span data-i18n="ministry">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة العدل</span>
+                            <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="ui-authority">منصة الوساطة الرقمية المعتمدة</span>
                         </p>
-                        <h1 class="text-2xl font-extrabold tracking-wide mt-1 text-white" data-i18n="court_name">مجلس قضاء الشلف</h1>
+                        <h1 class="text-2xl font-extrabold tracking-wide mt-1 text-white" id="ui-center">المركز الدولي للوساطة والتوفيق</h1>
                         <p class="text-sm text-gray-300 mt-0.5">
                             <span data-i18n="system_label">النظام الرقمي المبتكر:</span>
                             <span class="text-amber-400 font-bold" data-i18n="app_name">محفظة الوسيط القضائي</span>
@@ -83,7 +99,7 @@
                         <i class="fas fa-sync-alt fa-spin"></i> <span data-i18n="cloud_synced">متزامن سحابياً 100%</span>
                     </span>
                     <button onclick="openConfig()" class="text-xs text-amber-300 hover:text-amber-400 underline flex items-center gap-1 no-print">
-                        <i class="fas fa-cog"></i> <span data-i18n="cloud_settings">إعدادات السحابة</span>
+                        <i class="fas fa-cog"></i> <span data-i18n="cloud_settings">إعدادات السحابة والهوية</span>
                     </button>
                 </div>
             </div>
@@ -256,7 +272,7 @@
             <div id="tab-solh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
                     <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
-                        <i class="fas fa-file-contract text-emerald-600"></i> <span data-i18n="solh_heading">محضر صلح قضائي نهائي</span>
+                        <i class="fas fa-file-contract text-emerald-600"></i> <span data-i18n="solh_heading">محضر صلح نهائي</span>
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 rounded-xl border">
                         <div>
@@ -284,13 +300,13 @@
 
                     <div id="print-solh" class="print-area bg-white border-2 border-emerald-900 rounded-xl p-8 space-y-6 text-start shadow-inner mb-6">
                         <div class="text-center border-b-2 border-emerald-900 pb-4 space-y-1">
-                            <p class="text-xs font-bold text-gray-600" data-i18n="doc_country">الجمهورية الجزائرية الديمقراطية الشعبية</p>
-                            <p class="text-xs font-bold text-gray-600" data-i18n="doc_court">وزارة العدل - مجلس قضاء الشلف</p>
-                            <h3 class="text-xl font-extrabold text-emerald-900 pt-2" data-i18n="solh_heading">محضر صلح قضائي نهائي</h3>
+                            <p class="text-xs font-bold text-gray-600 doc-authority-text">منصة الوساطة الرقمية المعتمدة</p>
+                            <p class="text-xs font-bold text-gray-600 doc-center-text">المركز الدولي للوساطة والتوفيق</p>
+                            <h3 class="text-xl font-extrabold text-emerald-900 pt-2" data-i18n="solh_heading">محضر صلح نهائي</h3>
                         </div>
                         <div class="space-y-4 text-sm leading-relaxed">
-                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="s-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="s-time" class="font-bold underline">---</span><span data-i18n="doc_office">، بمكتب الوساطة القضائية بمجلس قضاء الشلف.</span></p>
-                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط القضائي:</span> <span class="font-bold">حمداد هشام</span>.</p>
+                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="s-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="s-time" class="font-bold underline">---</span> — <span class="doc-center-text">المركز الدولي للوساطة والتوفيق</span>.</p>
+                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط:</span> <span class="font-bold doc-mediator-text">الوسيط المعتمد</span>.</p>
                             <p data-i18n="doc_parties_intro">حضر كل من الطرفين:</p>
                             <ul class="list-disc list-inside space-y-1 font-semibold">
                                 <li><span data-i18n="party1_lbl">الطرف الأول</span>: <span id="s-p1" class="text-emerald-900">---</span></li>
@@ -298,7 +314,7 @@
                             </ul>
                             <p><span data-i18n="doc_file_prefix">في الملف رقم:</span> <span id="s-casenum" class="font-bold">---</span> <span data-i18n="doc_file_suffix">المتعلق بنزاع بين الطرفين.</span></p>
                             <p class="bg-gray-50 p-4 rounded-lg border">
-                                <span data-i18n="solh_body_1">بعد مساعي الوساطة القضائية الحثيثة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:</span><br><br>
+                                <span data-i18n="solh_body_1">بعد مساعي الوساطة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:</span><br><br>
                                 <b data-i18n="solh_terms_lbl">بنود الصلح واتفاق الطرفين:</b> <span id="s-details">---</span><br><br>
                                 <span data-i18n="solh_body_2">وعليه أُثبت هذا المحضر لإقراره وفقاً للتشريع المعمول به.</span>
                             </p>
@@ -306,7 +322,7 @@
                         <div class="flex justify-between items-center pt-8 border-t text-sm font-bold">
                             <div><p data-i18n="sig_p1">إمضاء الطرف الأول:</p><div class="h-16"></div></div>
                             <div><p data-i18n="sig_p2">إمضاء الطرف الثاني:</p><div class="h-16"></div></div>
-                            <div><p data-i18n="sig_med">الوسيط القضائي (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal">حمداد هشام</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_med">الوسيط المعتمد (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal doc-mediator-text">الوسيط المعتمد</p><div class="h-16"></div></div>
                         </div>
                     </div>
                 </div>
@@ -316,7 +332,7 @@
             <div id="tab-nosolh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
                     <h2 class="text-lg font-bold text-red-900 mb-4 flex items-center gap-2">
-                        <i class="fas fa-file-excel text-red-600"></i> <span data-i18n="nosolh_heading">محضر عدم الصلح القضائي</span>
+                        <i class="fas fa-file-excel text-red-600"></i> <span data-i18n="nosolh_heading">محضر عدم الصلح</span>
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-gray-50 p-4 rounded-xl border">
                         <div>
@@ -344,13 +360,13 @@
 
                     <div id="print-nosolh" class="print-area bg-white border-2 border-red-900 rounded-xl p-8 space-y-6 text-start shadow-inner mb-6">
                         <div class="text-center border-b-2 border-red-900 pb-4 space-y-1">
-                            <p class="text-xs font-bold text-gray-600" data-i18n="doc_country">الجمهورية الجزائرية الديمقراطية الشعبية</p>
-                            <p class="text-xs font-bold text-gray-600" data-i18n="doc_court">وزارة العدل - مجلس قضاء الشلف</p>
-                            <h3 class="text-xl font-extrabold text-red-900 pt-2" data-i18n="nosolh_heading">محضر عدم الصلح القضائي</h3>
+                            <p class="text-xs font-bold text-gray-600 doc-authority-text">منصة الوساطة الرقمية المعتمدة</p>
+                            <p class="text-xs font-bold text-gray-600 doc-center-text">المركز الدولي للوساطة والتوفيق</p>
+                            <h3 class="text-xl font-extrabold text-red-900 pt-2" data-i18n="nosolh_heading">محضر عدم الصلح</h3>
                         </div>
                         <div class="space-y-4 text-sm leading-relaxed">
-                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="ns-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="ns-time" class="font-bold underline">---</span><span data-i18n="doc_office">، بمكتب الوساطة القضائية بمجلس قضاء الشلف.</span></p>
-                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط القضائي:</span> <span class="font-bold">حمداد هشام</span>.</p>
+                            <p><span data-i18n="doc_day_prefix">إنه في يوم</span> <span id="ns-date" class="font-bold underline">---</span> <span data-i18n="doc_time_prefix">على الساعة</span> <span id="ns-time" class="font-bold underline">---</span> — <span class="doc-center-text">المركز الدولي للوساطة والتوفيق</span>.</p>
+                            <p><span data-i18n="doc_mediator">أمام السيد/ة الوسيط:</span> <span class="font-bold doc-mediator-text">الوسيط المعتمد</span>.</p>
                             <p data-i18n="doc_parties_intro">حضر كل من الطرفين:</p>
                             <ul class="list-disc list-inside space-y-1 font-semibold">
                                 <li><span data-i18n="party1_lbl">الطرف الأول</span>: <span id="ns-p1" class="text-red-900">---</span></li>
@@ -358,15 +374,15 @@
                             </ul>
                             <p><span data-i18n="doc_file_prefix">في الملف رقم:</span> <span id="ns-casenum" class="font-bold">---</span> <span data-i18n="doc_file_suffix">المتعلق بنزاع بين الطرفين.</span></p>
                             <p class="bg-gray-50 p-4 rounded-lg border">
-                                <span data-i18n="nosolh_body_1">بعد استنفار كافة جهود الوساطة القضائية وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:</span><br><br>
+                                <span data-i18n="nosolh_body_1">بعد استنفار كافة جهود الوساطة وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:</span><br><br>
                                 <b data-i18n="nosolh_reasons_lbl">أسباب تعذر الصلح:</b> <span id="ns-details">---</span><br><br>
-                                <span data-i18n="nosolh_body_2">وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات القضائية الاعتيادية.</span>
+                                <span data-i18n="nosolh_body_2">وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات الاعتيادية.</span>
                             </p>
                         </div>
                         <div class="flex justify-between items-center pt-8 border-t text-sm font-bold">
                             <div><p data-i18n="sig_p1">إمضاء الطرف الأول:</p><div class="h-16"></div></div>
                             <div><p data-i18n="sig_p2">إمضاء الطرف الثاني:</p><div class="h-16"></div></div>
-                            <div><p data-i18n="sig_med">الوسيط القضائي (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal">حمداد هشام</p><div class="h-16"></div></div>
+                            <div><p data-i18n="sig_med">الوسيط المعتمد (ختم وتوقيع):</p><p class="text-xs text-gray-500 font-normal doc-mediator-text">الوسيط المعتمد</p><div class="h-16"></div></div>
                         </div>
                     </div>
                 </div>
@@ -400,19 +416,25 @@
     <script>
         const I18N = {
             ar: {
-                page_title: 'محفظة الوسيط القضائي - مجلس قضاء الشلف',
-                cfg_title: 'إعداد الربط السحابي',
+                page_title: 'محفظة الوسيط القضائي - منصة الوساطة الرقمية',
+                default_authority: 'منصة الوساطة الرقمية المعتمدة',
+                default_center: 'المركز الدولي للوساطة والتوفيق',
+                default_mediator: 'الوسيط المعتمد',
+                cfg_title: 'إعداد الربط السحابي والهوية',
                 cfg_desc: 'أدخل بيانات مشروعك في Supabase لضمان المزامنة بين الحاسوب والهاتف:',
                 cfg_key_ph: 'الصق المفتاح هنا...',
+                cfg_org_section: 'تخصيص بيانات المركز والوسيط (اختياري):',
+                cfg_authority_lbl: 'الجهة / الإطار القانوني',
+                cfg_center_lbl: 'اسم المركز / الهيئة',
+                cfg_mediator_lbl: 'اسم الوسيط',
+                cfg_badge_lbl: 'الشارة',
                 cfg_save: 'حفظ وبدء المزامنة الفورية',
                 cfg_missing: 'الرجاء إدخال بيانات الاتصال بشكل صحيح!',
                 cfg_error: 'خطأ في الاتصال بالسحابة.',
-                ministry: 'الجمهورية الجزائرية الديمقراطية الشعبية — وزارة العدل',
-                court_name: 'مجلس قضاء الشلف',
                 system_label: 'النظام الرقمي المبتكر:',
                 app_name: 'محفظة الوسيط القضائي',
                 cloud_synced: 'متزامن سحابياً 100%',
-                cloud_settings: 'إعدادات السحابة',
+                cloud_settings: 'إعدادات السحابة والهوية',
                 tab_cases: 'القضايا والملفات',
                 tab_sessions: 'الجلسات والمواعيد',
                 tab_solh: 'محضر الصلح',
@@ -461,8 +483,8 @@
                 th_place: 'المكان',
                 th_att_parties: 'طبيعة الحضور والأطراف',
                 th_notif: 'حالة التبليغ',
-                solh_heading: 'محضر صلح قضائي نهائي',
-                nosolh_heading: 'محضر عدم الصلح القضائي',
+                solh_heading: 'محضر صلح نهائي',
+                nosolh_heading: 'محضر عدم الصلح',
                 party1_lbl: 'الطرف الأول',
                 party1_ph: 'اسم وصفة الطرف الأول',
                 party2_lbl: 'الطرف الثاني',
@@ -473,24 +495,21 @@
                 nosolh_details_ph: 'أسباب عدم التوصل لتسوية...',
                 save_print_solh: 'حفظ بالأرشيف ومعاينة وطباعة محضر الصلح',
                 save_print_nosolh: 'حفظ بالأرشيف ومعاينة وطباعة محضر عدم الصلح',
-                doc_country: 'الجمهورية الجزائرية الديمقراطية الشعبية',
-                doc_court: 'وزارة العدل - مجلس قضاء الشلف',
                 doc_day_prefix: 'إنه في يوم',
                 doc_time_prefix: 'على الساعة',
-                doc_office: '، بمكتب الوساطة القضائية بمجلس قضاء الشلف.',
-                doc_mediator: 'أمام السيد/ة الوسيط القضائي:',
+                doc_mediator: 'أمام السيد/ة الوسيط:',
                 doc_parties_intro: 'حضر كل من الطرفين:',
                 doc_file_prefix: 'في الملف رقم:',
                 doc_file_suffix: 'المتعلق بنزاع بين الطرفين.',
-                solh_body_1: 'بعد مساعي الوساطة القضائية الحثيثة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:',
+                solh_body_1: 'بعد مساعي الوساطة وتقريب وجهات النظر، توصل الطرفان إلى اتفاق ودي شامل حول النزاع موضوع القضية:',
                 solh_terms_lbl: 'بنود الصلح واتفاق الطرفين:',
                 solh_body_2: 'وعليه أُثبت هذا المحضر لإقراره وفقاً للتشريع المعمول به.',
-                nosolh_body_1: 'بعد استنفار كافة جهود الوساطة القضائية وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:',
+                nosolh_body_1: 'بعد استنفار كافة جهود الوساطة وتقريب وجهات النظر بين الطرفين، تعذر الوصول إلى تسوية ودية للنزاع:',
                 nosolh_reasons_lbl: 'أسباب تعذر الصلح:',
-                nosolh_body_2: 'وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات القضائية الاعتيادية.',
+                nosolh_body_2: 'وعليه أُثبت هذا المحضر لإثبات حالة عدم الصلح واستئناف الإجراءات الاعتيادية.',
                 sig_p1: 'إمضاء الطرف الأول:',
                 sig_p2: 'إمضاء الطرف الثاني:',
-                sig_med: 'الوسيط القضائي (ختم وتوقيع):',
+                sig_med: 'الوسيط المعتمد (ختم وتوقيع):',
                 archive_title: 'أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF)',
                 th_report_type: 'نوع المحضر',
                 th_saved_at: 'تاريخ ووقت الحفظ',
@@ -501,19 +520,25 @@
                 locale: 'ar-DZ'
             },
             fr: {
-                page_title: 'Portefeuille du Médiateur Judiciaire - Cour de Chlef',
-                cfg_title: 'Configuration Cloud',
+                page_title: 'Portefeuille du Médiateur - Plateforme Numérique',
+                default_authority: 'Plateforme de Médiation Numérique',
+                default_center: 'Centre de Médiation & Conciliation',
+                default_mediator: 'Médiateur Accrédité',
+                cfg_title: 'Configuration Cloud & Identité',
                 cfg_desc: 'Saisissez les paramètres de votre projet Supabase pour la synchronisation :',
                 cfg_key_ph: 'Collez la clé ici...',
+                cfg_org_section: 'Personnalisation du centre et du médiateur (optionnel) :',
+                cfg_authority_lbl: 'Autorité / Cadre',
+                cfg_center_lbl: 'Nom du centre / bureau',
+                cfg_mediator_lbl: 'Nom du médiateur',
+                cfg_badge_lbl: 'Badge',
                 cfg_save: 'Enregistrer et démarrer la synchronisation',
                 cfg_missing: 'Veuillez saisir des identifiants valides.',
                 cfg_error: 'Erreur de connexion au cloud.',
-                ministry: 'République Algérienne Démocratique et Populaire — Ministère de la Justice',
-                court_name: 'Cour de Chlef',
                 system_label: 'Système numérique :',
-                app_name: 'Portefeuille du Médiateur Judiciaire',
+                app_name: 'Portefeuille du Médiateur',
                 cloud_synced: 'Synchronisé Cloud 100%',
-                cloud_settings: 'Paramètres Cloud',
+                cloud_settings: 'Paramètres Cloud & Identité',
                 tab_cases: 'Affaires & Dossiers',
                 tab_sessions: 'Séances & Rendez-vous',
                 tab_solh: 'PV de Conciliation',
@@ -562,8 +587,8 @@
                 th_place: 'Lieu',
                 th_att_parties: 'Présence & Parties',
                 th_notif: 'Notification',
-                solh_heading: 'Procès-verbal de conciliation judiciaire définitif',
-                nosolh_heading: 'Procès-verbal de non-conciliation judiciaire',
+                solh_heading: 'Procès-verbal de conciliation définitif',
+                nosolh_heading: 'Procès-verbal de non-conciliation',
                 party1_lbl: 'Première partie',
                 party1_ph: 'Nom et qualité de la 1re partie',
                 party2_lbl: 'Deuxième partie',
@@ -574,24 +599,21 @@
                 nosolh_details_ph: 'Raisons de l’absence d’accord...',
                 save_print_solh: 'Archiver, apercevoir et imprimer le PV de conciliation',
                 save_print_nosolh: 'Archiver, apercevoir et imprimer le PV de non-conciliation',
-                doc_country: 'République Algérienne Démocratique et Populaire',
-                doc_court: 'Ministère de la Justice - Cour de Chlef',
                 doc_day_prefix: 'Le',
                 doc_time_prefix: 'à',
-                doc_office: ', au bureau de médiation judiciaire de la Cour de Chlef.',
-                doc_mediator: 'Devant le/la Médiateur Judiciaire :',
+                doc_mediator: 'Devant le/la Médiateur :',
                 doc_parties_intro: 'Ont comparu les deux parties :',
                 doc_file_prefix: 'Dans le dossier n° :',
                 doc_file_suffix: 'relatif au litige entre les parties.',
-                solh_body_1: 'Après démarches de médiation judiciaire et rapprochement des points de vue, les parties sont parvenues à un accord amiable complet :',
+                solh_body_1: 'Après démarches de médiation et rapprochement des points de vue, les parties sont parvenues à un accord amiable complet :',
                 solh_terms_lbl: 'Clauses de conciliation :',
                 solh_body_2: 'En foi de quoi le présent PV est dressé conformément à la législation en vigueur.',
-                nosolh_body_1: 'Malgré les efforts de médiation judiciaire déployés, aucun accord amiable n’a pu aboutir :',
+                nosolh_body_1: 'Malgré les efforts de médiation déployés, aucun accord amiable n’a pu aboutir :',
                 nosolh_reasons_lbl: 'Motifs de non-conciliation :',
                 nosolh_body_2: 'Le présent PV est établi pour constater l’échec de la conciliation et la reprise de la procédure.',
                 sig_p1: 'Signature 1re partie :',
                 sig_p2: 'Signature 2e partie :',
-                sig_med: 'Médiateur Judiciaire (cachet & signature) :',
+                sig_med: 'Médiateur Accrédité (cachet & signature) :',
                 archive_title: 'Archives des PV (téléchargement PDF direct)',
                 th_report_type: 'Type de PV',
                 th_saved_at: 'Date d’archivage',
@@ -599,22 +621,28 @@
                 download_pdf: 'PDF',
                 confirm_delete: 'Confirmer la suppression définitive du cloud ?',
                 versus: 'c/',
-                locale: 'fr-DZ'
+                locale: 'fr-FR'
             },
             en: {
-                page_title: 'Judicial Mediator Portfolio - Chlef Court',
-                cfg_title: 'Cloud Connection Settings',
+                page_title: 'Mediator Portfolio - Digital Mediation Platform',
+                default_authority: 'Digital Mediation Platform',
+                default_center: 'Mediation & Conciliation Center',
+                default_mediator: 'Accredited Mediator',
+                cfg_title: 'Cloud & Identity Settings',
                 cfg_desc: 'Enter your Supabase project credentials for cross-device sync:',
                 cfg_key_ph: 'Paste anon key here...',
+                cfg_org_section: 'Center & Mediator Branding (optional):',
+                cfg_authority_lbl: 'Authority / Framework',
+                cfg_center_lbl: 'Center / Office Name',
+                cfg_mediator_lbl: 'Mediator Name',
+                cfg_badge_lbl: 'Badge',
                 cfg_save: 'Save & Start Live Sync',
                 cfg_missing: 'Please enter valid connection details.',
                 cfg_error: 'Cloud connection error.',
-                ministry: 'People’s Democratic Republic of Algeria — Ministry of Justice',
-                court_name: 'Chlef Judicial Council',
                 system_label: 'Digital System:',
-                app_name: 'Judicial Mediator Portfolio',
+                app_name: 'Mediator Portfolio',
                 cloud_synced: '100% Cloud Synced',
-                cloud_settings: 'Cloud Settings',
+                cloud_settings: 'Cloud & Identity Settings',
                 tab_cases: 'Cases & Files',
                 tab_sessions: 'Sessions & Schedules',
                 tab_solh: 'Settlement Report',
@@ -663,8 +691,8 @@
                 th_place: 'Location',
                 th_att_parties: 'Attendance & Parties',
                 th_notif: 'Notice',
-                solh_heading: 'Final Judicial Settlement Report',
-                nosolh_heading: 'Judicial Non-Settlement Report',
+                solh_heading: 'Final Settlement Report',
+                nosolh_heading: 'Non-Settlement Report',
                 party1_lbl: 'First Party',
                 party1_ph: 'Name and capacity of first party',
                 party2_lbl: 'Second Party',
@@ -675,16 +703,13 @@
                 nosolh_details_ph: 'Reasons no settlement was reached...',
                 save_print_solh: 'Archive, Preview & Print Settlement Report',
                 save_print_nosolh: 'Archive, Preview & Print Non-Settlement Report',
-                doc_country: 'People’s Democratic Republic of Algeria',
-                doc_court: 'Ministry of Justice - Chlef Judicial Council',
                 doc_day_prefix: 'On',
                 doc_time_prefix: 'at',
-                doc_office: ', at the Judicial Mediation Office of Chlef Court.',
-                doc_mediator: 'Before Judicial Mediator:',
+                doc_mediator: 'Before Mediator:',
                 doc_parties_intro: 'The following parties appeared:',
                 doc_file_prefix: 'In File No.:',
                 doc_file_suffix: 'concerning the dispute between the parties.',
-                solh_body_1: 'Following judicial mediation efforts, both parties reached a comprehensive amicable agreement:',
+                solh_body_1: 'Following mediation efforts, both parties reached a comprehensive amicable agreement:',
                 solh_terms_lbl: 'Settlement Terms:',
                 solh_body_2: 'Accordingly, this report is recorded pursuant to applicable law.',
                 nosolh_body_1: 'After exhausting mediation efforts, no amicable settlement could be reached:',
@@ -692,7 +717,7 @@
                 nosolh_body_2: 'This report is issued to record non-settlement and resume ordinary proceedings.',
                 sig_p1: 'First Party Signature:',
                 sig_p2: 'Second Party Signature:',
-                sig_med: 'Judicial Mediator (Seal & Sign):',
+                sig_med: 'Accredited Mediator (Seal & Sign):',
                 archive_title: 'Saved Reports Archive (Direct PDF Download)',
                 th_report_type: 'Report Type',
                 th_saved_at: 'Saved Date',
@@ -700,7 +725,7 @@
                 download_pdf: 'PDF',
                 confirm_delete: 'Permanently delete this record from the cloud?',
                 versus: 'vs.',
-                locale: 'en-US'
+                locale: 'en-GB'
             }
         };
 
@@ -709,6 +734,25 @@
 
         function t(key) {
             return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+        }
+
+        function getOrgInfo() {
+            return {
+                authority: (localStorage.getItem('org_authority') || '').trim() || t('default_authority'),
+                center: (localStorage.getItem('org_center') || '').trim() || t('default_center'),
+                mediator: (localStorage.getItem('org_mediator') || '').trim() || t('default_mediator'),
+                badge: ((localStorage.getItem('org_badge') || '').trim() || 'MED').toUpperCase()
+            };
+        }
+
+        function applyOrgBranding() {
+            const org = getOrgInfo();
+            document.getElementById('ui-authority').textContent = org.authority;
+            document.getElementById('ui-center').textContent = org.center;
+            document.getElementById('ui-badge').textContent = org.badge;
+            document.querySelectorAll('.doc-authority-text').forEach(el => el.textContent = org.authority);
+            document.querySelectorAll('.doc-center-text').forEach(el => el.textContent = org.center);
+            document.querySelectorAll('.doc-mediator-text').forEach(el => el.textContent = org.mediator);
         }
 
         function escapeHtml(val) {
@@ -743,6 +787,7 @@
                 el.placeholder = t(el.dataset.i18nPlaceholder);
             });
 
+            applyOrgBranding();
             updatePreviews();
             if (supabaseClient) loadAllData();
         }
@@ -759,12 +804,12 @@
             if (val === 'مع طرف واحد') return t('att_single');
             return val || '';
         }
-
         function translateNotif(val) {
             if (val === 'تم الاستدعاء والتبليغ') return t('notif_done');
             if (val === 'في انتظار التأكيد') return t('notif_wait');
             return val || '';
         }
+
         function translateReportType(val) {
             if (val === 'محضر صلح نهائي') return t('solh_heading');
             if (val === 'محضر عدم الصلح') return t('nosolh_heading');
@@ -772,6 +817,11 @@
         }
 
         window.onload = function() {
+            document.getElementById('org-authority').value = localStorage.getItem('org_authority') || '';
+            document.getElementById('org-center').value = localStorage.getItem('org_center') || '';
+            document.getElementById('org-mediator').value = localStorage.getItem('org_mediator') || '';
+            document.getElementById('org-badge').value = localStorage.getItem('org_badge') || '';
+
             setLanguage(currentLang);
             const url = localStorage.getItem('sb_url');
             const key = localStorage.getItem('sb_key');
@@ -787,12 +837,22 @@
         };
 
         function openConfig() {
+            document.getElementById('org-authority').value = localStorage.getItem('org_authority') || '';
+            document.getElementById('org-center').value = localStorage.getItem('org_center') || '';
+            document.getElementById('org-mediator').value = localStorage.getItem('org_mediator') || '';
+            document.getElementById('org-badge').value = localStorage.getItem('org_badge') || '';
             document.getElementById('config-modal').classList.remove('hidden');
         }
 
         function saveConfig() {
             const url = document.getElementById('supabase-url').value.trim();
             const key = document.getElementById('supabase-key').value.trim();
+            localStorage.setItem('org_authority', document.getElementById('org-authority').value.trim());
+            localStorage.setItem('org_center', document.getElementById('org-center').value.trim());
+            localStorage.setItem('org_mediator', document.getElementById('org-mediator').value.trim());
+            localStorage.setItem('org_badge', document.getElementById('org-badge').value.trim().toUpperCase());
+            applyOrgBranding();
+
             if (!url || !key) {
                 alert(t('cfg_missing'));
                 return;
@@ -834,7 +894,6 @@
             loadReports();
         }
 
-        // --- القضايا ---
         async function loadCases() {
             const { data, error } = await supabaseClient.from('cases').select('*').order('id', { ascending: false });
             const tbody = document.getElementById('cases-list');
@@ -920,7 +979,6 @@
             loadCases();
         }
 
-        // --- الجلسات ---
         async function loadSessions() {
             if (!supabaseClient) return;
             const { data, error } = await supabaseClient.from('sessions').select('*').order('id', { ascending: false });
@@ -983,7 +1041,6 @@
             document.getElementById('session-cancel-btn').classList.add('hidden');
         }
 
-        // --- المعاينات والمحاضر ---
         function updatePreviews() {
             const now = new Date();
             const dateStr = now.toLocaleDateString(t('locale'));
@@ -1051,6 +1108,7 @@
         }
 
         function downloadReportPDF(type, casenum, party1, party2, details, saved_at) {
+            const org = getOrgInfo();
             const isSolh = type === 'محضر صلح نهائي';
             const titleColor = isSolh ? '#064e3b' : '#7f1d1d';
             const boxBg = isSolh ? '#f0fdf4' : '#fef2f2';
@@ -1072,13 +1130,13 @@
             element.style.boxSizing = 'border-box';
             element.innerHTML = `
                 <div style="text-align: center; border-bottom: 2px solid ${titleColor}; padding-bottom: 15px; margin-bottom: 25px;">
-                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 0;">${escapeHtml(t('doc_country'))}</p>
-                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 5px 0;">${escapeHtml(t('doc_court'))}</p>
+                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 0;">${escapeHtml(org.authority)}</p>
+                    <p style="font-size: 13px; font-weight: bold; color: #4b5563; margin: 5px 0;">${escapeHtml(org.center)}</p>
                     <h2 style="font-size: 20px; font-weight: 800; color: ${titleColor}; margin-top: 10px;">${escapeHtml(headingText)}</h2>
                 </div>
                 <div style="font-size: 14px; line-height: 2;">
-                    <p>${escapeHtml(t('th_saved_at'))}: <b>${escapeHtml(saved_at || '-')}</b> — ${escapeHtml(t('doc_court'))}</p>
-                    <p>${escapeHtml(t('doc_mediator'))} <b>حمداد هشام</b>.</p>
+                    <p>${escapeHtml(t('th_saved_at'))}: <b>${escapeHtml(saved_at || '-')}</b> — ${escapeHtml(org.center)}</p>
+                    <p>${escapeHtml(t('doc_mediator'))} <b>${escapeHtml(org.mediator)}</b>.</p>
                     <p>${escapeHtml(t('th_parties'))}:</p>
                     <ul style="margin: 5px 0 15px 0; padding-${dir === 'rtl' ? 'right' : 'left'}: 20px;">
                         <li>${escapeHtml(t('party1_lbl'))}: <b>${escapeHtml(party1 || '---')}</b></li>
@@ -1092,7 +1150,7 @@
                 <div style="display: flex; justify-content: space-between; margin-top: 60px; font-size: 13px; font-weight: bold;">
                     <div style="text-align: center;">${escapeHtml(t('sig_p1'))}<br><br><br></div>
                     <div style="text-align: center;">${escapeHtml(t('sig_p2'))}<br><br><br></div>
-                    <div style="text-align: center;">${escapeHtml(t('sig_med'))}<br>حمداد هشام<br><br></div>
+                    <div style="text-align: center;">${escapeHtml(t('sig_med'))}<br>${escapeHtml(org.mediator)}<br><br></div>
                 </div>
             `;
             document.body.appendChild(element);
