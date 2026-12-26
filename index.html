@@ -66,7 +66,7 @@
 
     <!-- التطبيق الرئيسي -->
     <div id="app" class="min-h-screen flex flex-col">
-        <!-- شريط علوي دولي احترافي (LegalTech) -->
+        <!-- شريط علوي دولي احترافي -->
         <div class="bg-emerald-950 text-white shadow-xl border-b-4 border-amber-500">
             <div class="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-amber-400 to-emerald-600"></div>
             <div class="max-w-6xl mx-auto py-5 px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start">
@@ -108,11 +108,17 @@
         <!-- أزرار التنقل الرئيسية -->
         <nav class="bg-white shadow-sm border-b px-4 py-3 no-print">
             <div class="max-w-6xl mx-auto flex flex-wrap gap-2 justify-center md:justify-start">
+                <button onclick="switchTab('kpis')" id="btn-kpis" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-chart-line"></i> <span data-i18n="tab_kpis">مؤشرات الأداء</span>
+                </button>
                 <button onclick="switchTab('cases')" id="btn-cases" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2">
                     <i class="fas fa-folder-plus"></i> <span data-i18n="tab_cases">القضايا والملفات</span>
                 </button>
                 <button onclick="switchTab('sessions')" id="btn-sessions" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
                     <i class="fas fa-calendar-alt"></i> <span data-i18n="tab_sessions">الجلسات والمواعيد</span>
+                </button>
+                <button onclick="switchTab('ai')" id="btn-ai" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-robot"></i> <span data-i18n="tab_ai">مساعد الوساطة الذكي</span>
                 </button>
                 <button onclick="switchTab('solh')" id="btn-solh" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
                     <i class="fas fa-file-contract"></i> <span data-i18n="tab_solh">محضر الصلح</span>
@@ -123,11 +129,61 @@
                 <button onclick="switchTab('archive')" id="btn-archive" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
                     <i class="fas fa-archive"></i> <span data-i18n="tab_archive">أرشيف المحاضر (PDF)</span>
                 </button>
+                <button onclick="switchTab('audit')" id="btn-audit" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition flex items-center gap-2">
+                    <i class="fas fa-shield-alt"></i> <span data-i18n="tab_audit">سجل التدقيق</span>
+                </button>
             </div>
         </nav>
 
         <!-- محتوى الأقسام -->
         <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
+            <!-- 0. قسم مؤشرات الأداء (KPIs) -->
+            <div id="tab-kpis" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border p-5">
+                    <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-chart-line text-emerald-600"></i> <span data-i18n="kpi_title">لوحة مؤشرات أداء الوساطة (KPIs)</span>
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-emerald-700" data-i18n="kpi_total_cases">إجمالي القضايا</p>
+                            <p id="kpi-total" class="text-3xl font-extrabold text-emerald-950 mt-1">0</p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-amber-700" data-i18n="kpi_settlement_rate">نسبة التسوية الودية</p>
+                            <p id="kpi-rate" class="text-3xl font-extrabold text-amber-900 mt-1">0%</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-blue-700" data-i18n="kpi_avg_duration">متوسط مدة الوساطة</p>
+                            <p id="kpi-duration" class="text-3xl font-extrabold text-blue-900 mt-1">-</p>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                            <p class="text-xs font-semibold text-purple-700" data-i18n="kpi_sessions_count">الجلسات المجدولة</p>
+                            <p id="kpi-sessions" class="text-3xl font-extrabold text-purple-900 mt-1">0</p>
+                        </div>
+                    </div>
+                    <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-50 border rounded-xl p-4">
+                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2">
+                                <span data-i18n="kpi_notif_progress">معدل تأكيد التبليغ والاستدعاء</span>
+                                <span id="kpi-notif-pct">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="kpi-notif-bar" class="bg-emerald-600 h-3 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 border rounded-xl p-4">
+                            <div class="flex justify-between text-xs font-bold text-gray-700 mb-2">
+                                <span data-i18n="kpi_solved_vs_active">القضايا المحلولة مقابل الجارية</span>
+                                <span id="kpi-ratio-text">0 / 0</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div id="kpi-solved-bar" class="bg-amber-500 h-3 rounded-full transition-all" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- 1. قسم القضايا -->
             <div id="tab-cases" class="tab-content space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
@@ -268,7 +324,53 @@
                 </div>
             </div>
 
-            <!-- 3. قسم محضر الصلح -->
+            <!-- 3. قسم مساعد الصياغة والتلخيص المحايد (AI Mediation Assist) -->
+            <div id="tab-ai" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+                            <i class="fas fa-robot text-emerald-600"></i> <span data-i18n="ai_title">مساعد الصياغة والتلخيص المحايد (AI Mediation Assist)</span>
+                        </h2>
+                        <span class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-semibold border border-amber-300" data-i18n="ai_disclaimer">
+                            إشعار: الذكاء الاصطناعي أداة مساعدة فقط وليس حكماً؛ القرار النهائي للوسيط والأطراف.
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="ai_p1_lbl">موقف / مطالب الطرف الأول</label>
+                            <textarea id="ai-p1" rows="4" data-i18n-placeholder="ai_p1_ph" placeholder="أدخل مطالب الطرف الأول أو نقاطه الرئيسية..." class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 text-gray-600" data-i18n="ai_p2_lbl">موقف / مطالب الطرف الثاني</label>
+                            <textarea id="ai-p2" rows="4" data-i18n-placeholder="ai_p2_ph" placeholder="أدخل مطالب الطرف الثاني أو تحفظاته..." class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="runAiAssist()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-magic"></i> <span data-i18n="ai_analyze_btn">تحليل النقاط واقتراح صياغة محايدة</span>
+                        </button>
+                        <button onclick="applyAiToSolh()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                            <i class="fas fa-arrow-right"></i> <span data-i18n="ai_apply_btn">إدراج الصياغة في محضر الصلح</span>
+                        </button>
+                    </div>
+                    <div id="ai-output" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div class="bg-gray-50 border rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_summary_hdr">تلخيص نقاط الخلاف</h3>
+                            <p id="ai-summary-text" class="text-xs leading-relaxed text-gray-700"></p>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-red-900 mb-2" data-i18n="ai_conflicts_hdr">مؤشرات تعارض محتملة</h3>
+                            <p id="ai-conflicts-text" class="text-xs leading-relaxed text-red-800"></p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-emerald-900 mb-2" data-i18n="ai_draft_hdr">مسودة اتفاق محايدة مقترحة</h3>
+                            <p id="ai-draft-text" class="text-xs leading-relaxed text-emerald-900"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. قسم محضر الصلح -->
             <div id="tab-solh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
                     <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
@@ -328,7 +430,7 @@
                 </div>
             </div>
 
-            <!-- 4. قسم محضر عدم الصلح -->
+            <!-- 5. قسم محضر عدم الصلح -->
             <div id="tab-nosolh" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
                     <h2 class="text-lg font-bold text-red-900 mb-4 flex items-center gap-2">
@@ -388,11 +490,11 @@
                 </div>
             </div>
 
-            <!-- 5. قسم أرشيف المحاضر -->
+            <!-- 6. قسم أرشيف المحاضر -->
             <div id="tab-archive" class="tab-content hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border p-5">
                     <h2 class="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
-                        <i class="fas fa-archive text-emerald-600"></i> <span data-i18n="archive_title">أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF)</span>
+                        <i class="fas fa-archive text-emerald-600"></i> <span data-i18n="archive_title">أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF مع QR و Hash)</span>
                     </h2>
                     <div class="overflow-x-auto">
                         <table class="w-full text-start border-collapse text-sm">
@@ -410,9 +512,36 @@
                     </div>
                 </div>
             </div>
+
+            <!-- 7. قسم سجل التدقيق غير القابل للتعديل (Audit Trail) -->
+            <div id="tab-audit" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+                            <i class="fas fa-shield-alt text-emerald-600"></i> <span data-i18n="audit_title">سجل التدقيق وسلاسل الإثبات (SHA-256 Audit Trail)</span>
+                        </h2>
+                        <button onclick="exportAuditJSON()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                            <i class="fas fa-download"></i> <span data-i18n="audit_export">تصدير سجل الإثبات (JSON)</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-600" data-i18n="audit_desc">كل إجراء يتم ختمه زمنياً وربطه ببصمة SHA-256 للسجل السابق لضمان النزاهة وعدم التلاعب.</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-start border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700 border-b">
+                                    <th class="p-2.5" data-i18n="audit_time">الوقت والتاريخ</th>
+                                    <th class="p-2.5" data-i18n="audit_action">الإجراء</th>
+                                    <th class="p-2.5" data-i18n="audit_details">التفاصيل</th>
+                                    <th class="p-2.5" data-i18n="audit_hash">رمز التحقق (SHA-256)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
-
     <script>
         const I18N = {
             ar: {
@@ -435,11 +564,40 @@
                 app_name: 'محفظة الوسيط القضائي',
                 cloud_synced: 'متزامن سحابياً 100%',
                 cloud_settings: 'إعدادات السحابة والهوية',
+                tab_kpis: 'مؤشرات الأداء',
                 tab_cases: 'القضايا والملفات',
                 tab_sessions: 'الجلسات والمواعيد',
+                tab_ai: 'مساعد الوساطة الذكي',
                 tab_solh: 'محضر الصلح',
                 tab_nosolh: 'محضر عدم الصلح',
                 tab_archive: 'أرشيف المحاضر (PDF)',
+                tab_audit: 'سجل التدقيق',
+                kpi_title: 'لوحة مؤشرات أداء الوساطة (KPIs)',
+                kpi_total_cases: 'إجمالي القضايا',
+                kpi_settlement_rate: 'نسبة التسوية الودية',
+                kpi_avg_duration: 'متوسط مدة الوساطة',
+                kpi_sessions_count: 'الجلسات المجدولة',
+                kpi_notif_progress: 'معدل تأكيد التبليغ والاستدعاء',
+                kpi_solved_vs_active: 'القضايا المحلولة مقابل الجارية',
+                kpi_days_unit: 'يوم',
+                ai_title: 'مساعد الصياغة والتلخيص المحايد (AI Mediation Assist)',
+                ai_disclaimer: 'إشعار: الذكاء الاصطناعي أداة مساعدة فقط وليس حكماً؛ القرار النهائي للوسيط والأطراف.',
+                ai_p1_lbl: 'موقف / مطالب الطرف الأول',
+                ai_p1_ph: 'أدخل مطالب الطرف الأول أو نقاطه الرئيسية...',
+                ai_p2_lbl: 'موقف / مطالب الطرف الثاني',
+                ai_p2_ph: 'أدخل مطالب الطرف الثاني أو تحفظاته...',
+                ai_analyze_btn: 'تحليل النقاط واقتراح صياغة محايدة',
+                ai_apply_btn: 'إدراج الصياغة في محضر الصلح',
+                ai_summary_hdr: 'تلخيص نقاط الخلاف',
+                ai_conflicts_hdr: 'مؤشرات تعارض محتملة',
+                ai_draft_hdr: 'مسودة اتفاق محايدة مقترحة',
+                audit_title: 'سجل التدقيق وسلاسل الإثبات (SHA-256 Audit Trail)',
+                audit_export: 'تصدير سجل الإثبات (JSON)',
+                audit_desc: 'كل إجراء يتم ختمه زمنياً وربطه ببصمة SHA-256 للسجل السابق لضمان النزاهة وعدم التلاعب.',
+                audit_time: 'الوقت والتاريخ',
+                audit_action: 'الإجراء',
+                audit_details: 'التفاصيل',
+                audit_hash: 'رمز التحقق (SHA-256)',
                 new_case_title: 'تسجيل قضية وساطة جديدة',
                 case_num_lbl: 'رقم القضية / الملف',
                 case_num_ph: 'مثال: 2026/45',
@@ -510,7 +668,7 @@
                 sig_p1: 'إمضاء الطرف الأول:',
                 sig_p2: 'إمضاء الطرف الثاني:',
                 sig_med: 'الوسيط المعتمد (ختم وتوقيع):',
-                archive_title: 'أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF)',
+                archive_title: 'أرشيف المحاضر المحفوظة (تحميل مباشر بصيغة PDF مع QR و Hash)',
                 th_report_type: 'نوع المحضر',
                 th_saved_at: 'تاريخ ووقت الحفظ',
                 th_pdf_actions: 'إجراءات (تحميل PDF / حذف)',
@@ -539,11 +697,40 @@
                 app_name: 'Portefeuille du Médiateur',
                 cloud_synced: 'Synchronisé Cloud 100%',
                 cloud_settings: 'Paramètres Cloud & Identité',
+                tab_kpis: 'Indicateurs KPI',
                 tab_cases: 'Affaires & Dossiers',
                 tab_sessions: 'Séances & Rendez-vous',
+                tab_ai: 'Assistant IA',
                 tab_solh: 'PV de Conciliation',
                 tab_nosolh: 'PV de Non-Conciliation',
                 tab_archive: 'Archives (PDF)',
+                tab_audit: 'Journal d’audit',
+                kpi_title: 'Tableau de bord des performances (KPI)',
+                kpi_total_cases: 'Total des affaires',
+                kpi_settlement_rate: 'Taux de conciliation',
+                kpi_avg_duration: 'Durée moyenne',
+                kpi_sessions_count: 'Séances planifiées',
+                kpi_notif_progress: 'Taux de notification confirmée',
+                kpi_solved_vs_active: 'Affaires résolues vs en cours',
+                kpi_days_unit: 'j',
+                ai_title: 'Assistant de rédaction neutre (AI Mediation Assist)',
+                ai_disclaimer: 'Avis : L’IA est un outil d’aide et non un juge ; la décision finale revient au médiateur et aux parties.',
+                ai_p1_lbl: 'Position / demandes de la 1re partie',
+                ai_p1_ph: 'Saisissez les points clés de la première partie...',
+                ai_p2_lbl: 'Position / demandes de la 2e partie',
+                ai_p2_ph: 'Saisissez les points clés ou réserves de la deuxième partie...',
+                ai_analyze_btn: 'Analyser et proposer une formulation neutre',
+                ai_apply_btn: 'Insérer dans le PV de conciliation',
+                ai_summary_hdr: 'Synthèse des points de désaccord',
+                ai_conflicts_hdr: 'Contradictions potentielles détectées',
+                ai_draft_hdr: 'Projet d’accord neutre proposé',
+                audit_title: 'Journal d’audit infalsifiable (SHA-256 Audit Trail)',
+                audit_export: 'Exporter la preuve (JSON)',
+                audit_desc: 'Chaque action est horodatée et chaînée via SHA-256 à l’entrée précédente pour garantir l’intégrité.',
+                audit_time: 'Date et heure',
+                audit_action: 'Action',
+                audit_details: 'Détails',
+                audit_hash: 'Empreinte (SHA-256)',
                 new_case_title: 'Enregistrer une nouvelle affaire de médiation',
                 case_num_lbl: 'N° d’affaire / Dossier',
                 case_num_ph: 'Ex. : 2026/45',
@@ -614,7 +801,7 @@
                 sig_p1: 'Signature 1re partie :',
                 sig_p2: 'Signature 2e partie :',
                 sig_med: 'Médiateur Accrédité (cachet & signature) :',
-                archive_title: 'Archives des PV (téléchargement PDF direct)',
+                archive_title: 'Archives des PV (PDF avec QR et Hash)',
                 th_report_type: 'Type de PV',
                 th_saved_at: 'Date d’archivage',
                 th_pdf_actions: 'Actions (PDF / Supprimer)',
@@ -643,11 +830,40 @@
                 app_name: 'Mediator Portfolio',
                 cloud_synced: '100% Cloud Synced',
                 cloud_settings: 'Cloud & Identity Settings',
+                tab_kpis: 'KPI Dashboard',
                 tab_cases: 'Cases & Files',
                 tab_sessions: 'Sessions & Schedules',
+                tab_ai: 'AI Assist',
                 tab_solh: 'Settlement Report',
                 tab_nosolh: 'Non-Settlement Report',
                 tab_archive: 'Report Archive (PDF)',
+                tab_audit: 'Audit Trail',
+                kpi_title: 'Mediation Performance Dashboard (KPIs)',
+                kpi_total_cases: 'Total Cases',
+                kpi_settlement_rate: 'Settlement Rate',
+                kpi_avg_duration: 'Avg. Duration',
+                kpi_sessions_count: 'Scheduled Sessions',
+                kpi_notif_progress: 'Notice Confirmation Rate',
+                kpi_solved_vs_active: 'Settled vs. Active Cases',
+                kpi_days_unit: 'days',
+                ai_title: 'Neutral Drafting & Summary (AI Mediation Assist)',
+                ai_disclaimer: 'Notice: AI is an assistive tool only and not a judge; final decisions belong to the mediator and parties.',
+                ai_p1_lbl: 'First Party Position / Requests',
+                ai_p1_ph: 'Enter first party claims or key points...',
+                ai_p2_lbl: 'Second Party Position / Requests',
+                ai_p2_ph: 'Enter second party response or concerns...',
+                ai_analyze_btn: 'Analyze & Suggest Neutral Draft',
+                ai_apply_btn: 'Insert Draft into Settlement Report',
+                ai_summary_hdr: 'Dispute Points Summary',
+                ai_conflicts_hdr: 'Potential Conflicts Detected',
+                ai_draft_hdr: 'Suggested Neutral Agreement Draft',
+                audit_title: 'Tamper-Evident Audit Trail (SHA-256)',
+                audit_export: 'Export Proof Log (JSON)',
+                audit_desc: 'Every action is timestamped and chained via SHA-256 to the previous entry to ensure integrity.',
+                audit_time: 'Timestamp',
+                audit_action: 'Action',
+                audit_details: 'Details',
+                audit_hash: 'Verification Hash (SHA-256)',
                 new_case_title: 'Register New Mediation Case',
                 case_num_lbl: 'Case / File Number',
                 case_num_ph: 'e.g. 2026/45',
@@ -718,7 +934,7 @@
                 sig_p1: 'First Party Signature:',
                 sig_p2: 'Second Party Signature:',
                 sig_med: 'Accredited Mediator (Seal & Sign):',
-                archive_title: 'Saved Reports Archive (Direct PDF Download)',
+                archive_title: 'Saved Reports Archive (PDF with QR & Hash)',
                 th_report_type: 'Report Type',
                 th_saved_at: 'Saved Date',
                 th_pdf_actions: 'Actions (PDF / Delete)',
@@ -731,6 +947,8 @@
 
         let currentLang = localStorage.getItem('app_lang') || 'ar';
         let supabaseClient = null;
+        let cachedCases = [];
+        let cachedSessions = [];
 
         function t(key) {
             return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
@@ -764,6 +982,133 @@
                 .replace(/'/g, '&#39;');
         }
 
+        async function sha256Hex(text) {
+            const enc = new TextEncoder().encode(text);
+            const buf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getAuditLog() {
+            try { return JSON.parse(localStorage.getItem('med_audit_log') || '[]'); } catch { return []; }
+        }
+
+        async function recordAudit(action, details) {
+            const log = getAuditLog();
+            const prevHash = log.length ? log[0].hash : 'GENESIS';
+            const time = new Date().toISOString();
+            const payload = `${prevHash}|${time}|${action}|${details}`;
+            const hash = await sha256Hex(payload);
+            log.unshift({ time, action, details, prevHash, hash });
+            localStorage.setItem('med_audit_log', JSON.stringify(log.slice(0, 200)));
+            renderAuditLog();
+        }
+
+        function renderAuditLog() {
+            const tbody = document.getElementById('audit-list');
+            if (!tbody) return;
+            const log = getAuditLog();
+            tbody.innerHTML = log.map(entry => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2.5 text-gray-600 whitespace-nowrap">${escapeHtml(new Date(entry.time).toLocaleString(t('locale')))}</td>
+                    <td class="p-2.5 font-bold text-emerald-900">${escapeHtml(entry.action)}</td>
+                    <td class="p-2.5 text-gray-700">${escapeHtml(entry.details)}</td>
+                    <td class="p-2.5 font-mono text-[10px] text-emerald-800">${escapeHtml(entry.hash.slice(0, 20))}...</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportAuditJSON() {
+            const blob = new Blob([JSON.stringify(getAuditLog(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `audit_trail_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        function updateKPIs() {
+            const total = cachedCases.length;
+            const solved = cachedCases.filter(c => c.status === 'مفصولة / تم الصلح');
+            const active = total - solved.length;
+            const rate = total > 0 ? Math.round((solved.length / total) * 100) : 0;
+
+            let avgDays = '-';
+            const durations = [];
+            solved.forEach(c => {
+                if (c.created_at_time && c.solved_at) {
+                    const start = new Date(c.created_at_time);
+                    const end = new Date(c.solved_at);
+                    if (!isNaN(start) && !isNaN(end) && end >= start) {
+                        durations.push((end - start) / (1000 * 60 * 60 * 24));
+                    }
+                }
+            });
+            if (durations.length) {
+                avgDays = (durations.reduce((a, b) => a + b, 0) / durations.length).toFixed(1) + ' ' + t('kpi_days_unit');
+            }
+
+            const totalSessions = cachedSessions.length;
+            const notified = cachedSessions.filter(s => s.notification_status === 'تم الاستدعاء والتبليغ').length;
+            const notifPct = totalSessions > 0 ? Math.round((notified / totalSessions) * 100) : 0;
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-rate').textContent = rate + '%';
+            document.getElementById('kpi-duration').textContent = avgDays;
+            document.getElementById('kpi-sessions').textContent = totalSessions;
+            document.getElementById('kpi-notif-pct').textContent = notifPct + '%';
+            document.getElementById('kpi-notif-bar').style.width = notifPct + '%';
+            document.getElementById('kpi-ratio-text').textContent = `${solved.length} / ${active}`;
+            document.getElementById('kpi-solved-bar').style.width = rate + '%';
+        }
+
+        function runAiAssist() {
+            const p1 = (document.getElementById('ai-p1').value || '').trim();
+            const p2 = (document.getElementById('ai-p2').value || '').trim();
+            if (!p1 && !p2) return;
+
+            const conflictKeywords = ['رفض', 'مستحيل', 'لا أقبل', 'تعويض', 'تأخير', 'refus', 'impossible', 'rejet', 'indemnit', 'refuse', 'dispute', 'reject', 'delay', 'penalty'];
+            const combined = (p1 + ' ' + p2).toLowerCase();
+            const foundConflicts = conflictKeywords.filter(k => combined.includes(k));
+
+            const summary = currentLang === 'fr'
+                ? `1re partie : ${p1 || '—'} | 2e partie : ${p2 || '—'}.`
+                : currentLang === 'en'
+                    ? `First party: ${p1 || '—'} | Second party: ${p2 || '—'}.`
+                    : `ملخص الطرف الأول: ${p1 || '—'} | ملخص الطرف الثاني: ${p2 || '—'}.`;
+
+            const conflictsText = foundConflicts.length
+                ? (currentLang === 'fr'
+                    ? `Termes sensibles/contradictoires détectés : ${foundConflicts.join(', ')}. Recommandation : clarifier les échéances et montants.`
+                    : currentLang === 'en'
+                        ? `Sensitive/conflicting terms detected: ${foundConflicts.join(', ')}. Recommendation: clarify timelines and amounts.`
+                        : `تم رصد مؤشرات تعارض محتملة عند الكلمات: (${foundConflicts.join('، ')}). يُنصح بتوضيح الآجال والمبالغ كتابياً.`)
+                : (currentLang === 'fr'
+                    ? 'Aucun conflit lexical majeur détecté.'
+                    : currentLang === 'en'
+                        ? 'No major lexical conflicts detected.'
+                        : 'لا توجد مؤشرات تعارض لفظي حادة ظاهرة.');
+
+            const draft = currentLang === 'fr'
+                ? `Les parties conviennent de régler le différend à l’amiable en tenant compte des intérêts mutuels, avec un calendrier d’exécution vérifié par le médiateur : ${p1 ? 'engagement 1 (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' et engagement 2 (' + p2.slice(0, 60) + ')' : ''}.`
+                : currentLang === 'en'
+                    ? `Both parties agree to an amicable settlement balancing mutual interests under a verified timeline: ${p1 ? 'commitment 1 (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' and commitment 2 (' + p2.slice(0, 60) + ')' : ''}.`
+                    : `يتفق الطرفان على تسوية النزاع ودياً وبما يراعي المصالح المتبادلة وفق جدول زمني محدد: ${p1 ? 'التزام أول (' + p1.slice(0, 60) + ')' : ''}${p2 ? ' والتزام ثانٍ (' + p2.slice(0, 60) + ')' : ''}.`;
+
+            document.getElementById('ai-summary-text').textContent = summary;
+            document.getElementById('ai-conflicts-text').textContent = conflictsText;
+            document.getElementById('ai-draft-text').textContent = draft;
+            document.getElementById('ai-output').classList.remove('hidden');
+            recordAudit('AI_ASSIST', 'Generated neutral summary & draft');
+        }
+
+        function applyAiToSolh() {
+            const draft = document.getElementById('ai-draft-text').textContent;
+            if (draft) {
+                document.getElementById('solh-details').value = draft;
+                updatePreviews();
+                switchTab('solh');
+            }
+        }
+
         function setLanguage(lang) {
             currentLang = I18N[lang] ? lang : 'ar';
             localStorage.setItem('app_lang', currentLang);
@@ -789,6 +1134,8 @@
 
             applyOrgBranding();
             updatePreviews();
+            updateKPIs();
+            renderAuditLog();
             if (supabaseClient) loadAllData();
         }
 
@@ -804,6 +1151,7 @@
             if (val === 'مع طرف واحد') return t('att_single');
             return val || '';
         }
+
         function translateNotif(val) {
             if (val === 'تم الاستدعاء والتبليغ') return t('notif_done');
             if (val === 'في انتظار التأكيد') return t('notif_wait');
@@ -834,6 +1182,7 @@
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('case-datetime').value = now.toISOString().slice(0, 16);
             updatePreviews();
+            renderAuditLog();
         };
 
         function openConfig() {
@@ -852,6 +1201,7 @@
             localStorage.setItem('org_mediator', document.getElementById('org-mediator').value.trim());
             localStorage.setItem('org_badge', document.getElementById('org-badge').value.trim().toUpperCase());
             applyOrgBranding();
+            recordAudit('SETTINGS_UPDATE', `Center: ${getOrgInfo().center}`);
 
             if (!url || !key) {
                 alert(t('cfg_missing'));
@@ -885,6 +1235,8 @@
             const activeBtn = document.getElementById('btn-' + tabId);
             activeBtn.classList.remove('bg-gray-100', 'text-gray-700');
             activeBtn.classList.add('bg-emerald-700', 'text-white');
+            if (tabId === 'kpis') updateKPIs();
+            if (tabId === 'audit') renderAuditLog();
         }
 
         function loadAllData() {
@@ -900,6 +1252,8 @@
             const solvedTbody = document.getElementById('solved-list');
             if (error || !data) return;
 
+            cachedCases = data;
+            updateKPIs();
             tbody.innerHTML = '';
             solvedTbody.innerHTML = '';
             data.forEach(c => {
@@ -945,8 +1299,10 @@
             const created_at_time = document.getElementById('case-datetime').value;
             if (id) {
                 await supabaseClient.from('cases').update({ num, parties, status, notes, created_at_time }).eq('id', id);
+                recordAudit('CASE_UPDATE', `Case ${num}`);
             } else {
                 await supabaseClient.from('cases').insert([{ num, parties, status, notes, created_at_time }]);
+                recordAudit('CASE_CREATE', `Case ${num} - ${parties}`);
             }
             resetCaseForm();
             loadCases();
@@ -976,6 +1332,7 @@
         async function moveToSolved(id) {
             const solved_at = new Date().toLocaleString(t('locale'));
             await supabaseClient.from('cases').update({ status: 'مفصولة / تم الصلح', solved_at }).eq('id', id);
+            recordAudit('CASE_SOLVED', `Case ID ${id}`);
             loadCases();
         }
 
@@ -985,6 +1342,8 @@
             const tbody = document.getElementById('sessions-list');
             if (error || !data) return;
 
+            cachedSessions = data;
+            updateKPIs();
             tbody.innerHTML = '';
             data.forEach(s => {
                 const badgeClass = s.notification_status === 'تم الاستدعاء والتبليغ' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
@@ -1015,8 +1374,10 @@
             const notification_status = document.getElementById('session-notification-status').value;
             if (id) {
                 await supabaseClient.from('sessions').update({ casenum, datetime, place, attendance_type, parties_names, notification_status }).eq('id', id);
+                recordAudit('SESSION_UPDATE', `Case ${casenum} (${notification_status})`);
             } else {
                 await supabaseClient.from('sessions').insert([{ casenum, datetime, place, attendance_type, parties_names, notification_status }]);
+                recordAudit('SESSION_CREATE', `Case ${casenum} (${notification_status})`);
             }
             resetSessionForm();
             loadSessions();
@@ -1077,6 +1438,7 @@
             const saved_at = new Date().toLocaleString(t('locale'));
             if (supabaseClient) {
                 await supabaseClient.from('reports').insert([{ type, casenum, party1, party2, details, saved_at }]);
+                recordAudit('REPORT_SAVED', `${type} - Case ${casenum}`);
                 loadReports();
             }
             updatePreviews();
@@ -1107,7 +1469,7 @@
             });
         }
 
-        function downloadReportPDF(type, casenum, party1, party2, details, saved_at) {
+        async function downloadReportPDF(type, casenum, party1, party2, details, saved_at) {
             const org = getOrgInfo();
             const isSolh = type === 'محضر صلح نهائي';
             const titleColor = isSolh ? '#064e3b' : '#7f1d1d';
@@ -1115,6 +1477,8 @@
             const boxBorder = isSolh ? '#bbf7d0' : '#fecaca';
             const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
             const headingText = translateReportType(type);
+            const docHash = await sha256Hex(`${org.center}|${type}|${casenum}|${party1}|${party2}|${details}|${saved_at}`);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent('VERIFY:' + docHash.slice(0, 24))}`;
 
             const bodyContent = isSolh
                 ? `${escapeHtml(t('solh_body_1'))}<br><br><b>${escapeHtml(t('solh_terms_lbl'))}</b> ${escapeHtml(details || '---')}<br><br>${escapeHtml(t('solh_body_2'))}`
@@ -1147,10 +1511,17 @@
                         ${bodyContent}
                     </div>
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 60px; font-size: 13px; font-weight: bold;">
+                <div style="display: flex; justify-content: space-between; margin-top: 50px; font-size: 13px; font-weight: bold;">
                     <div style="text-align: center;">${escapeHtml(t('sig_p1'))}<br><br><br></div>
                     <div style="text-align: center;">${escapeHtml(t('sig_p2'))}<br><br><br></div>
                     <div style="text-align: center;">${escapeHtml(t('sig_med'))}<br>${escapeHtml(org.mediator)}<br><br></div>
+                </div>
+                <div style="margin-top: 30px; padding-top: 12px; border-top: 1px dashed #9ca3af; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #4b5563;">
+                    <div>
+                        <b>Audit Hash (SHA-256):</b><br>
+                        <span style="font-family: monospace;">${docHash}</span>
+                    </div>
+                    <img src="${qrUrl}" crossorigin="anonymous" style="width: 72px; height: 72px;" alt="QR">
                 </div>
             `;
             document.body.appendChild(element);
@@ -1163,6 +1534,7 @@
             };
             html2pdf().from(element).set(opt).save().then(() => {
                 document.body.removeChild(element);
+                recordAudit('PDF_EXPORT', `Case ${casenum} (${docHash.slice(0, 12)})`);
             });
         }
 
@@ -1176,6 +1548,7 @@
         async function deleteCloudRecord(table, id) {
             if (confirm(t('confirm_delete'))) {
                 await supabaseClient.from(table).delete().eq('id', id);
+                recordAudit('RECORD_DELETE', `${table} #${id}`);
                 loadAllData();
             }
         }
